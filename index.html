@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Una Storia di Natale</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter (UI Sans-Serif scansionabile) & Literata (Serif pulito ad alta leggibilità) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            noirBg: '#101218',
+            noirSurface: '#181B24',
+            noirElevated: '#222633',
+            textPrimary: '#F6F3EC',
+            textSecondary: '#CFC9BC',
+            brass: '#EBC474',
+            brassHover: '#F5D692',
+            crimson: '#982B33',
+            crimsonLight: '#F3949B',
+            sage: '#7EA896',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            story: ['Literata', 'Georgia', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bottom-bar-h: 76px;
+    }
+
+    body {
+      background-color: #101218;
+      color: #F6F3EC;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+    }
+
+    /* Tipografia pura e pulita per la lettura: 20px Serif, zero orpelli */
+    .story-paragraph {
+      font-family: 'Literata', Georgia, serif;
+      font-size: 20px;
+      line-height: 1.72;
+      color: #F6F3EC;
+      letter-spacing: 0.004em;
+      font-optical-sizing: auto;
+      text-shadow: 0 2px 14px rgba(10, 12, 18, 0.95);
+    }
+
+    /* Contenitore swipeable full-screen */
+    .reader-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      touch-action: pan-x pan-y;
+    }
+    .reader-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .reader-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Vignettatura morbida per garantire contrasto WCAG AAA > 12:1 sopra gli acquarelli */
+    .watercolor-scrim {
+      background: radial-gradient(
+        ellipse 88% 72% at 50% 50%,
+        rgba(16, 18, 24, 0.84) 0%,
+        rgba(16, 18, 24, 0.72) 58%,
+        rgba(16, 18, 24, 0.88) 100%
+      );
+    }
+
+    /* Target touch >= 48x48px */
+    .touch-target {
+      min-width: 48px;
+      min-height: 48px;
+    }
+
+    :focus-visible {
+      outline: 3px solid #EBC474 !important;
+      outline-offset: 2px !important;
+    }
+
+    .bottom-dock {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    /* Animazioni scenografiche New Yorker acquarello */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.015); }
+    }
+    .anim-float {
+      animation: floatSlow 9s ease-in-out infinite;
+    }
+
+    @keyframes swayPendulum {
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+    .anim-sway {
+      transform-origin: top center;
+      animation: swayPendulum 6s ease-in-out infinite;
+    }
+
+    @keyframes trainPass {
+      0% { transform: translateX(-110%); opacity: 0; }
+      20% { opacity: 0.75; }
+      80% { opacity: 0.75; }
+      100% { transform: translateX(120%); opacity: 0; }
+    }
+    .anim-train {
+      animation: trainPass 11s linear infinite;
+    }
+
+    @keyframes snowDrift {
+      0% { transform: translateY(-10px) translateX(0px); }
+      50% { transform: translateY(14px) translateX(6px); }
+      100% { transform: translateY(38px) translateX(-4px); }
+    }
+    .anim-snow {
+      animation: snowDrift 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes ripplePulse {
+      0% { transform: scale(0.92); opacity: 0.55; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+    .anim-ripple {
+      transform-origin: center;
+      animation: ripplePulse 3.6s ease-out infinite;
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-spinning {
+      animation: spinVinyl 6s linear infinite;
+    }
+    .vinyl-paused {
+      animation-play-state: paused;
+    }
+
+    @keyframes bellShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(15deg); }
+      40% { transform: rotate(-13deg); }
+      60% { transform: rotate(9deg); }
+      80% { transform: rotate(-5deg); }
+    }
+    .bell-animate {
+      animation: bellShake 0.55s ease-in-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reader-track { scroll-behavior: auto; }
+      .anim-float, .anim-sway, .anim-train, .anim-snow, .anim-ripple, .vinyl-spinning, .bell-animate {
+        animation: none !important;
+      }
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brass selection:text-noirBg">
+
+  <!-- ===================================================================== -->
+  <!-- FILTRI SVG CONDIVISI PER EFFETTO ACQUARELLO & CARTA COTONE NEW YORKER -->
+  <!-- ===================================================================== -->
+  <svg width="0" height="0" class="hidden" aria-hidden="true">
+    <defs>
+      <!-- Effetto bordo acquarello organico su carta ruvida -->
+      <filter id="nyWatercolor" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="3" seed="14" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="11" xChannelSelector="R" yChannelSelector="G" result="displaced"/>
+        <feGaussianBlur in="displaced" stdDeviation="1.4" result="softWash"/>
+        <feMerge>
+          <feMergeNode in="softWash"/>
+          <feMergeNode in="displaced"/>
+        </feMerge>
+      </filter>
+
+      <!-- Tratto d'inchiostro editoriale leggermente irregolare -->
+      <filter id="nyInkLine" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="7" result="inkNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="inkNoise" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+
+      <!-- Grana sottile carta cotone -->
+      <pattern id="paperGrain" width="120" height="120" patternUnits="userSpaceOnUse">
+        <circle cx="18" cy="24" r="0.8" fill="#F6F3EC" fill-opacity="0.04"/>
+        <circle cx="74" cy="52" r="1.0" fill="#EBC474" fill-opacity="0.035"/>
+        <circle cx="42" cy="96" r="0.7" fill="#F6F3EC" fill-opacity="0.04"/>
+        <circle cx="102" cy="18" r="0.9" fill="#982B33" fill-opacity="0.04"/>
+      </pattern>
+    </defs>
+  </svg>
+
+  <!-- PULSANTE DISCRETO REGIA IN ALTO A DESTRA (Solo icona chiave) -->
+  <button type="button" onclick="toggleDirectorModal()"
+    aria-label="Impostazioni Regia"
+    class="touch-target fixed top-3 right-3 z-40 rounded-full bg-noirSurface/80 backdrop-blur-md border border-brass/35 hover:border-brass text-brass flex items-center justify-center shadow-lg transition">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+    </svg>
+  </button>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: LANDING NATALIZIA CALDA CON ILLUSTRAZIONE ACQUARELLO ANIMATA   -->
+  <!-- ===================================================================== -->
+  <section id="viewLanding" aria-label="Biglietto di Natale"
+    class="min-h-screen flex flex-col items-center justify-center px-5 py-10 pb-28 relative overflow-hidden">
+
+    <!-- Sfondo acquarello notturno morbido -->
+    <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+      <svg class="w-full h-full object-cover" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid slice">
+        <rect width="600" height="900" fill="#101218"/>
+        <ellipse cx="300" cy="240" rx="280" ry="220" fill="#26324A" fill-opacity="0.45" filter="url(#nyWatercolor)"/>
+        <ellipse cx="140" cy="640" rx="240" ry="200" fill="#5A232B" fill-opacity="0.28" filter="url(#nyWatercolor)"/>
+        <ellipse cx="460" cy="680" rx="220" ry="180" fill="#6E4E27" fill-opacity="0.25" filter="url(#nyWatercolor)"/>
+        <rect width="600" height="900" fill="url(#paperGrain)"/>
+      </svg>
+    </div>
+
+    <!-- Biglietto Centrale -->
+    <div class="relative z-10 w-full max-w-md rounded-3xl bg-noirSurface/90 backdrop-blur-md border border-brass/45 p-6 sm:p-8 shadow-2xl text-center space-y-6">
+
+      <!-- Illustrazione Acquarello New Yorker: Facciata Grand Hotel con tetto asimmetrico -->
+      <div class="w-full max-w-[260px] mx-auto rounded-2xl overflow-hidden border border-brass/30 bg-[#161923] p-2 shadow-inner">
+        <svg viewBox="0 0 280 260" class="w-full h-auto block" role="img" aria-label="Illustrazione ad acquarello di un grande albergo d'inverno sotto la neve">
+          <!-- Lavature acquarello cielo d'inverno -->
+          <g filter="url(#nyWatercolor)">
+            <ellipse cx="140" cy="95" rx="125" ry="85" fill="#263654" fill-opacity="0.72"/>
+            <ellipse cx="95" cy="185" rx="90" ry="60" fill="#7D4C2D" fill-opacity="0.42"/>
+            <ellipse cx="195" cy="195" rx="85" ry="55" fill="#6B2732" fill-opacity="0.42"/>
+            <!-- Bagliore caldo delle finestre -->
+            <rect x="112" y="72" width="16" height="22" fill="#F2B857" fill-opacity="0.88"/>
+            <rect x="152" y="104" width="16" height="22" fill="#F2B857" fill-opacity="0.85"/>
+            <rect x="96" y="156" width="16" height="22" fill="#F2B857" fill-opacity="0.9"/>
+            <rect x="168" y="156" width="16" height="22" fill="#F2B857" fill-opacity="0.82"/>
+            <rect x="128" y="188" width="16" height="22" fill="#F2B857" fill-opacity="0.9"/>
+            <!-- Arco portone caldo -->
+            <path d="M126 236V214A14 14 0 0 1 154 214V236Z" fill="#B63E46" fill-opacity="0.88"/>
+            <!-- Alberello di Natale a sinistra -->
+            <polygon points="48,192 31,234 65,234" fill="#3B6E5C" fill-opacity="0.85"/>
+          </g>
+
+          <!-- Tratto d'inchiostro editoriale New Yorker -->
+          <g filter="url(#nyInkLine)" stroke="#F6F3EC" stroke-width="1.35" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Stella cometa sopra la guglia -->
+            <path d="M104 16L106.5 23L113.5 25.5L106.5 28L104 35L101.5 28L94.5 25.5L101.5 23Z" fill="#EBC474" stroke="#EBC474" stroke-width="0.8"/>
+            <line x1="104" y1="35" x2="104" y2="48" stroke="#EBC474"/>
+            <!-- Torre con tetto spiovente asimmetrico -->
+            <polygon points="104,48 176,84 176,136 104,136"/>
+            <!-- Cornicione -->
+            <rect x="92" y="136" width="96" height="10"/>
+            <!-- Corpo centrale albergo -->
+            <rect x="96" y="146" width="88" height="90"/>
+            <!-- Ali laterali -->
+            <rect x="68" y="182" width="28" height="54"/>
+            <rect x="184" y="182" width="28" height="54"/>
+            <!-- Finestre sagomate -->
+            <rect x="112" y="72" width="16" height="22"/>
+            <rect x="152" y="104" width="16" height="22"/>
+            <rect x="96" y="156" width="16" height="22"/>
+            <rect x="132" y="156" width="16" height="22"/>
+            <rect x="168" y="156" width="16" height="22"/>
+            <rect x="128" y="188" width="16" height="22"/>
+            <!-- Portone ad arco -->
+            <path d="M126 236V214A14 14 0 0 1 154 214V236"/>
+            <!-- Lampione e alberello -->
+            <line x1="48" y1="234" x2="48" y2="242"/>
+            <circle cx="234" cy="196" r="4" fill="#EBC474" stroke="none"/>
+            <line x1="234" y1="200" x2="234" y2="236"/>
+            <!-- Linea strada -->
+            <line x1="18" y1="236" x2="262" y2="236"/>
+          </g>
+
+          <!-- Fiocchi di neve animati -->
+          <g class="anim-snow" fill="#F6F3EC" fill-opacity="0.78">
+            <circle cx="42" cy="44" r="1.8"/>
+            <circle cx="78" cy="76" r="1.3"/>
+            <circle cx="156" cy="36" r="1.9"/>
+            <circle cx="212" cy="58" r="1.5"/>
+            <circle cx="238" cy="112" r="1.8"/>
+            <circle cx="34" cy="128" r="1.4"/>
+            <circle cx="198" cy="144" r="1.2"/>
+            <circle cx="66" cy="158" r="1.6"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Messaggio di benvenuto caldo -->
+      <div class="space-y-2.5">
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-brass">
+          25 Dicembre • Un pensiero per te
+        </p>
+        <h1 class="font-story text-3xl sm:text-4xl text-textPrimary font-normal tracking-tight">
+          Una Storia di Natale
+        </h1>
+        <p class="text-base text-textSecondary leading-relaxed max-w-sm mx-auto">
+          Mettiti comoda, alza leggermente il volume e sfoglia le cinque stanze di questa notte d’albergo. Alla fine del disco ti aspetta una piccola indagine.
+        </p>
+      </div>
+
+      <!-- CTA Principale con Autoplay Audio -->
+      <div class="pt-1">
+        <button type="button" onclick="openStoryReader()"
+          class="touch-target w-full py-4 px-6 rounded-2xl bg-brass hover:bg-brassHover text-noirBg font-bold text-sm uppercase tracking-wider shadow-xl transition flex items-center justify-center gap-2.5">
+          <span>Apri il biglietto e inizia a leggere</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: FULL-SCREEN SWIPEABLE STORY READER (5 CARD + ACQUARELLI NY)   -->
+  <!-- ===================================================================== -->
+  <section id="viewReader" aria-label="Lettura del racconto"
+    class="hidden fixed inset-0 z-20 flex flex-col bg-noirBg"
+    style="padding-bottom: calc(var(--bottom-bar-h) + env(safe-area-inset-bottom));">
+
+    <!-- Track Orizzontale Swipeable -->
+    <div id="readerTrack" tabindex="0" role="region" aria-roledescription="carosello" aria-label="Pagine del racconto"
+      class="reader-track flex-grow">
+
+      <!-- ================================================================= -->
+      <!-- CARD 1: LA HALL (Albero a sinistra, scale a destra, vinile)       -->
+      <!-- ================================================================= -->
+      <article class="reader-slide flex items-center justify-center px-6 sm:px-10" aria-label="Pagina 1 di 5">
+        <!-- Scenografia Acquarello New Yorker Card 1 -->
+        <div class="absolute inset-0 pointer-events-none anim-float" aria-hidden="true">
+          <svg class="w-full h-full object-cover" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice">
+            <rect width="800" height="1000" fill="#101218"/>
+            <g filter="url(#nyWatercolor)">
+              <!-- Lavature ambiente -->
+              <ellipse cx="180" cy="480" rx="220" ry="340" fill="#2A4A43" fill-opacity="0.45"/>
+              <ellipse cx="640" cy="520" rx="230" ry="320" fill="#6E4B2A" fill-opacity="0.38"/>
+              <ellipse cx="400" cy="740" rx="260" ry="150" fill="#732832" fill-opacity="0.35"/>
+              <!-- Albero a sinistra -->
+              <polygon points="150,210 55,690 245,690" fill="#366353" fill-opacity="0.55"/>
+              <circle cx="120" cy="390" r="11" fill="#EBC474" fill-opacity="0.7"/>
+              <circle cx="178" cy="470" r="13" fill="#B83B44" fill-opacity="0.75"/>
+              <circle cx="110" cy="560" r="12" fill="#EBC474" fill-opacity="0.65"/>
+              <!-- Banco centrale -->
+              <rect x="285" y="575" width="230" height="125" rx="6" fill="#5D3A24" fill-opacity="0.55"/>
+            </g>
+            <!-- Linee d'inchiostro architettura -->
+            <g filter="url(#nyInkLine)" stroke="#F6F3EC" stroke-opacity="0.26" stroke-width="1.6" fill="none">
+              <!-- Scale a destra -->
+              <path d="M560 690 L610 640 L660 640 L660 590 L710 590 L710 540 L765 540"/>
+              <line x1="560" y1="690" x2="765" y2="490"/>
+              <!-- Banco al centro & giradischi -->
+              <rect x="285" y="575" width="230" height="125" rx="4"/>
+              <ellipse cx="355" cy="564" rx="34" ry="10"/>
+              <path d="M385 554 L365 563"/>
+              <!-- Ventitré chiavi sullo sfondo -->
+              <line x1="310" y1="310" x2="490" y2="310"/>
+              <line x1="310" y1="365" x2="490" y2="365"/>
+              <line x1="310" y1="420" x2="490" y2="420"/>
+            </g>
+            <rect width="800" height="1000" fill="url(#paperGrain)"/>
+          </svg>
+        </div>
+        <div class="watercolor-scrim absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+
+        <!-- Testo Pulito (Zero Orpelli) -->
+        <div class="relative z-10 w-full max-w-xl mx-auto">
+          <p class="story-paragraph">
+            Albero a sinistra, cartolina storta, scale a destra, banco al centro, ventitré chiavi che non suonano più. Simmetria-solco-vuoto: solo il vinile—<em>tchak-tchak-tchak</em>—che mastica l’aria, e lei lì, <em>post</em>, sì, dopo il colpo, dopo il clic secco, dopo quel <em>non-è-stato-nessuno</em> che ti resta in gola come gin caldo e polvere di velluto.
+          </p>
+        </div>
+      </article>
+
+      <!-- ================================================================= -->
+      <!-- CARD 2: SUL BANCO (Evidenziatore consumato vs Cilindro scuro)      -->
+      <!-- ================================================================= -->
+      <article class="reader-slide flex items-center justify-center px-6 sm:px-10" aria-label="Pagina 2 di 5">
+        <!-- Scenografia Acquarello New Yorker Card 2 -->
+        <div class="absolute inset-0 pointer-events-none anim-float" aria-hidden="true">
+          <svg class="w-full h-full object-cover" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice">
+            <rect width="800" height="1000" fill="#101218"/>
+            <g filter="url(#nyWatercolor)">
+              <!-- Superficie marmo freddo -->
+              <ellipse cx="400" cy="500" rx="340" ry="340" fill="#232B3A" fill-opacity="0.55"/>
+              <!-- Primo cilindro: evidenziazione rosa pallido / ambra -->
+              <g transform="translate(265, 520) rotate(-28)">
+                <rect x="-18" y="-110" width="36" height="195" rx="6" fill="#D9A86C" fill-opacity="0.55"/>
+                <polygon points="-14,-110 14,-110 10,-136 -14,-126" fill="#E8899A" fill-opacity="0.72"/>
+              </g>
+              <!-- Secondo cilindro: bossolo rosa sangue -->
+              <g transform="translate(525, 495) rotate(22)">
+                <rect x="-20" y="-75" width="40" height="145" rx="8" fill="#8E2430" fill-opacity="0.75"/>
+                <ellipse cx="0" cy="-78" rx="16" ry="24" fill="#B83342" fill-opacity="0.82"/>
+              </g>
+            </g>
+            <g filter="url(#nyInkLine)" stroke="#F6F3EC" stroke-opacity="0.25" stroke-width="1.6" fill="none">
+              <g transform="translate(265, 520) rotate(-28)">
+                <rect x="-18" y="-110" width="36" height="195" rx="6"/>
+                <line x1="-18" y1="-65" x2="18" y2="-65"/>
+              </g>
+              <g transform="translate(525, 495) rotate(22)">
+                <rect x="-20" y="-75" width="40" height="145" rx="8"/>
+                <line x1="-20" y1="5" x2="20" y2="5"/>
+              </g>
+            </g>
+            <rect width="800" height="1000" fill="url(#paperGrain)"/>
+          </svg>
+        </div>
+        <div class="watercolor-scrim absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+
+        <!-- Testo Pulito (Zero Orpelli) -->
+        <div class="relative z-10 w-full max-w-xl mx-auto">
+          <p class="story-paragraph">
+            Sul banco due sagome a mezzo metro di distanza, inquadratura piatta, quasi un catalogo d’antiquariato girato da un pazzo con il cronometro. Rigariga-contabilità-obbedienza: l’evidenziatore—punta smussata, memoria fiscale, undici anni di righe gialle e rosa pallido, il notaio dell’invisibilità—e accanto, coricato come un bossolo appena espulso, l’altro cilindro: l’arma, il pigmento, la lama cieca che non ha lasciato un solo grammo di ruggine sul marmo ma ha fatto saltare il soffitto di vetro. <em>Chi ha tirato il grilletto? Lei, l’altra, il riflesso, la tromba sorda?</em>
+          </p>
+        </div>
+      </article>
+
+      <!-- ================================================================= -->
+      <!-- CARD 3: LA BACHECA (Vetro appannato, lampadario, treno notturno)  -->
+      <!-- ================================================================= -->
+      <article class="reader-slide flex items-center justify-center px-6 sm:px-10" aria-label="Pagina 3 di 5">
+        <!-- Scenografia Acquarello New Yorker Card 3 -->
+        <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <svg class="w-full h-full object-cover" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice">
+            <rect width="800" height="1000" fill="#101218"/>
+            <g filter="url(#nyWatercolor)">
+              <!-- Nebbia azzurro-ardesia sul vetro -->
+              <ellipse cx="400" cy="460" rx="350" ry="300" fill="#2A3B4C" fill-opacity="0.5"/>
+              <ellipse cx="320" cy="620" rx="260" ry="180" fill="#465569" fill-opacity="0.35"/>
+            </g>
+            <!-- Scia luci del treno notturno in movimento -->
+            <g class="anim-train" filter="url(#nyWatercolor)">
+              <rect x="80" y="640" width="120" height="18" rx="9" fill="#EBC474" fill-opacity="0.55"/>
+              <rect x="230" y="640" width="120" height="18" rx="9" fill="#EBC474" fill-opacity="0.45"/>
+              <rect x="380" y="640" width="120" height="18" rx="9" fill="#EBC474" fill-opacity="0.35"/>
+            </g>
+            <!-- Lampadario oscillante in alto -->
+            <g class="anim-sway" filter="url(#nyInkLine)" stroke="#EBC474" stroke-opacity="0.35" stroke-width="1.6" fill="none">
+              <line x1="400" y1="0" x2="400" y2="140"/>
+              <path d="M310 185 Q400 225 490 185"/>
+              <path d="M340 155 Q400 185 460 155"/>
+              <circle cx="310" cy="178" r="5" fill="#EBC474" fill-opacity="0.45"/>
+              <circle cx="400" cy="202" r="5" fill="#EBC474" fill-opacity="0.45"/>
+              <circle cx="490" cy="178" r="5" fill="#EBC474" fill-opacity="0.45"/>
+            </g>
+            <rect width="800" height="1000" fill="url(#paperGrain)"/>
+          </svg>
+        </div>
+        <div class="watercolor-scrim absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+
+        <!-- Testo Pulito (Zero Orpelli) -->
+        <div class="relative z-10 w-full max-w-xl mx-auto">
+          <p class="story-paragraph">
+            I suoi occhi nel vetro appannato della bacheca. <em>Se scendi così, ti guardano, se resti così, ti dimenticano,</em> e invece no, guarda com’è ferma la hall. Treno-pigiama-campanella: guarda come trema il lampadario quando passa la notte. Paura? Certo che c’è paura, il grottesco ha sempre il fiatone: il facchino che non scende, il direttore che russa, la coppia della 4 che ha lasciato il litigio appeso all’attaccapanni come un cappotto bagnato.
+          </p>
+        </div>
+      </article>
+
+      <!-- ================================================================= -->
+      <!-- CARD 4: LE CHIAVI 7 E 19 (Portachiavi in legno oscillanti)        -->
+      <!-- ================================================================= -->
+      <article class="reader-slide flex items-center justify-center px-6 sm:px-10" aria-label="Pagina 4 di 5">
+        <!-- Scenografia Acquarello New Yorker Card 4 -->
+        <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <svg class="w-full h-full object-cover" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice">
+            <rect width="800" height="1000" fill="#101218"/>
+            <g filter="url(#nyWatercolor)">
+              <ellipse cx="290" cy="480" rx="190" ry="260" fill="#684326" fill-opacity="0.45"/>
+              <ellipse cx="510" cy="480" rx="190" ry="260" fill="#5A2832" fill-opacity="0.42"/>
+            </g>
+            <!-- Ganci bacheca e portachiavi 7 & 19 -->
+            <g filter="url(#nyInkLine)" stroke="#F6F3EC" stroke-opacity="0.28" stroke-width="1.6" fill="none">
+              <line x1="160" y1="240" x2="640" y2="240"/>
+              <!-- Chiave 7 -->
+              <g class="anim-sway" style="transform-origin: 290px 240px;">
+                <circle cx="290" cy="240" r="8"/>
+                <path d="M290 248 L290 315 M290 300 L306 300 M290 312 L302 312"/>
+                <ellipse cx="290" cy="425" rx="36" ry="95" fill="#7A4E2D" fill-opacity="0.45"/>
+                <text x="290" y="438" text-anchor="middle" fill="#EBC474" fill-opacity="0.55" font-family="Literata, serif" font-size="34" stroke="none">7</text>
+              </g>
+              <!-- Chiave 19 -->
+              <g class="anim-sway" style="transform-origin: 510px 240px; animation-delay: -2.5s;">
+                <circle cx="510" cy="240" r="8"/>
+                <path d="M510 248 L510 315 M510 300 L494 300 M510 312 L498 312"/>
+                <ellipse cx="510" cy="425" rx="36" ry="95" fill="#7A4E2D" fill-opacity="0.45"/>
+                <text x="510" y="438" text-anchor="middle" fill="#EBC474" fill-opacity="0.55" font-family="Literata, serif" font-size="32" stroke="none">19</text>
+              </g>
+            </g>
+            <rect width="800" height="1000" fill="url(#paperGrain)"/>
+          </svg>
+        </div>
+        <div class="watercolor-scrim absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+
+        <!-- Testo Pulito (Zero Orpelli) -->
+        <div class="relative z-10 w-full max-w-xl mx-auto">
+          <p class="story-paragraph">
+            Ancora i due cilindri. Uno segna il bordo del mondo perché non si sporchi; l’altro te lo sfonda da dentro e poi ti chiede il conto. Nemesi-alibi-solco: <em>è un delitto se muore solo chi ti teneva in piedi? È un alibi se la chiave 7 e la 19 si sono scambiate il posto da sole mentre il disco girava sul vuoto?</em>
+          </p>
+        </div>
+      </article>
+
+      <!-- ================================================================= -->
+      <!-- CARD 5: LA BUSTA & LA CAMPANELLA (Onde sonore + CTA Registro)     -->
+      <!-- ================================================================= -->
+      <article class="reader-slide flex flex-col items-center justify-center px-6 sm:px-10" aria-label="Pagina 5 di 5">
+        <!-- Scenografia Acquarello New Yorker Card 5 -->
+        <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <svg class="w-full h-full object-cover" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice">
+            <rect width="800" height="1000" fill="#101218"/>
+            <g filter="url(#nyWatercolor)">
+              <!-- Lavatura tasca divisa blu notte & busta avorio -->
+              <ellipse cx="320" cy="610" rx="230" ry="210" fill="#22304A" fill-opacity="0.6"/>
+              <polygon points="230,450 385,420 405,530 250,560" fill="#DFD5C0" fill-opacity="0.42"/>
+              <!-- Campanella ottone -->
+              <path d="M475 630 A65 65 0 0 1 605 630 Z" fill="#D4A64A" fill-opacity="0.58"/>
+            </g>
+            <!-- Onde acustiche campanella -->
+            <circle cx="540" cy="595" r="75" stroke="#EBC474" stroke-opacity="0.32" stroke-width="1.5" fill="none" class="anim-ripple"/>
+            <circle cx="540" cy="595" r="110" stroke="#EBC474" stroke-opacity="0.22" stroke-width="1.2" fill="none" class="anim-ripple" style="animation-delay: 1.4s;"/>
+            <g filter="url(#nyInkLine)" stroke="#F6F3EC" stroke-opacity="0.28" stroke-width="1.6" fill="none">
+              <polygon points="230,450 385,420 405,530 250,560"/>
+              <polyline points="230,450 318,495 385,420"/>
+              <path d="M475 630 A65 65 0 0 1 605 630 Z"/>
+              <line x1="462" y1="635" x2="618" y2="635"/>
+              <circle cx="540" cy="560" r="5"/>
+            </g>
+            <rect width="800" height="1000" fill="url(#paperGrain)"/>
+          </svg>
+        </div>
+        <div class="watercolor-scrim absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+
+        <!-- Testo Pulito + CTA per aprire le 5 domande -->
+        <div class="relative z-10 w-full max-w-xl mx-auto space-y-8">
+          <p class="story-paragraph">
+            Nella tasca della divisa la busta senza mittente pesa come una carta truccata nel mazzo di un baro londinese. Taglio-scarto-doppiofondo: la campanella d’ottone aspetta un dito che non ha più voglia di fare il cameriere. <em>Stasera la cena è finita prima ancora di cominciare, signorina, resti pure in posa, clic, fruscio, buio.</em>
+          </p>
+
+          <div class="pt-2 flex justify-center">
+            <button type="button" onclick="enterQuestionsView()"
+              class="touch-target px-7 py-4 rounded-2xl bg-crimson hover:bg-crimson/90 text-textPrimary font-bold text-sm uppercase tracking-wider border border-brass shadow-2xl transition flex items-center gap-2.5">
+              <span>Apri il Registro della Reception</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Barra Navigazione Slide minimale in fondo al Reader (Pallini + Frecce) -->
+    <div class="relative z-30 flex items-center justify-center gap-3 py-2.5 px-4">
+      <button type="button" id="btnSlidePrev" onclick="stepStorySlide(-1)" aria-label="Pagina precedente"
+        class="touch-target rounded-full text-textSecondary hover:text-brass disabled:opacity-25 flex items-center justify-center transition">
+        <span aria-hidden="true" class="text-lg">←</span>
+      </button>
+
+      <div role="tablist" aria-label="Pagine del racconto" class="flex items-center">
+        <button type="button" role="tab" id="slideDot0" onclick="goToStorySlide(0)" aria-label="Pagina 1" aria-selected="true" class="touch-target flex items-center justify-center">
+          <span class="dot-bar w-6 h-2 rounded-full bg-brass transition-all"></span>
+        </button>
+        <button type="button" role="tab" id="slideDot1" onclick="goToStorySlide(1)" aria-label="Pagina 2" aria-selected="false" class="touch-target flex items-center justify-center">
+          <span class="dot-bar w-2 h-2 rounded-full bg-textSecondary/40 transition-all"></span>
+        </button>
+        <button type="button" role="tab" id="slideDot2" onclick="goToStorySlide(2)" aria-label="Pagina 3" aria-selected="false" class="touch-target flex items-center justify-center">
+          <span class="dot-bar w-2 h-2 rounded-full bg-textSecondary/40 transition-all"></span>
+        </button>
+        <button type="button" role="tab" id="slideDot3" onclick="goToStorySlide(3)" aria-label="Pagina 4" aria-selected="false" class="touch-target flex items-center justify-center">
+          <span class="dot-bar w-2 h-2 rounded-full bg-textSecondary/40 transition-all"></span>
+        </button>
+        <button type="button" role="tab" id="slideDot4" onclick="goToStorySlide(4)" aria-label="Pagina 5" aria-selected="false" class="touch-target flex items-center justify-center">
+          <span class="dot-bar w-2 h-2 rounded-full bg-textSecondary/40 transition-all"></span>
+        </button>
+      </div>
+
+      <button type="button" id="btnSlideNext" onclick="stepStorySlide(1)" aria-label="Pagina successiva"
+        class="touch-target rounded-full text-textSecondary hover:text-brass disabled:opacity-25 flex items-center justify-center transition">
+        <span aria-hidden="true" class="text-lg">→</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: REGISTRO DELLE 5 DOMANDE (DIFFERENZIATE PER REGALO / INDIZIO) -->
+  <!-- ===================================================================== -->
+  <main id="viewQuestions" aria-label="Registro della Reception — Domande"
+    class="hidden flex-grow w-full max-w-2xl mx-auto px-4 pt-6 pb-32 space-y-6">
+
+    <!-- Intestazione Registro + Pulsante per rileggere il racconto -->
+    <div class="p-5 sm:p-6 rounded-2xl bg-noirSurface border border-brass/40 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-brass">
+          Fascicolo Zero • Registro Notturno
+        </span>
+        <button type="button" onclick="returnToReader()"
+          class="touch-target px-3 py-1.5 rounded-lg border border-brass/40 hover:border-brass text-xs font-semibold text-brass transition">
+          ← Rileggi il racconto
+        </button>
+      </div>
+      <h2 class="font-story text-2xl sm:text-3xl text-textPrimary">
+        Cinque domande sul banco
+      </h2>
+      <p class="text-base text-textSecondary leading-relaxed">
+        Alcuni quesiti sbloccano subito un <strong class="text-brass">premio fisico</strong>; altri servono soltanto a dimostrare all’Accademia che sai leggere ciò che resta nell’ombra. L’ultima pagina aprirà il doppiofondo il <strong class="text-textPrimary">26 dicembre</strong>.
+      </p>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- DOMANDA 1 — CON REGALO FISICO (PRIMO LASCITO)                       -->
+    <!-- =================================================================== -->
+    <article id="cardQ1" class="p-5 sm:p-6 rounded-2xl bg-noirSurface border border-brass/45 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-brass text-noirBg">
+          <span aria-hidden="true">🎁</span> Premio fisico associato • 1° Regalo
+        </span>
+        <span id="statusQ1" class="text-xs font-semibold text-textSecondary">Da sbloccare</span>
+      </div>
+
+      <div>
+        <label for="inputQ1" class="block text-lg sm:text-xl font-bold text-textPrimary">
+          1. Qual è l’arma del delitto?
+        </label>
+        <p class="text-sm text-textSecondary mt-1">
+          Non lascia ruggine sul marmo, ma ha fatto saltare il soffitto di vetro.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <input id="inputQ1" type="text" autocomplete="off" placeholder="Scrivi la tua risposta..."
+          onkeydown="if(event.key==='Enter') submitQuestion(1)"
+          class="touch-target flex-grow px-4 py-3 rounded-xl bg-noirBg border-2 border-brass/40 text-textPrimary text-base placeholder:text-textSecondary/55 focus:border-brass">
+        <button type="button" id="btnQ1" onclick="submitQuestion(1)"
+          class="touch-target px-6 py-3 rounded-xl bg-brass hover:bg-brassHover text-noirBg font-bold text-sm uppercase tracking-wider transition">
+          Verifica
+        </button>
+      </div>
+
+      <p id="fbQ1" aria-live="polite" class="hidden text-base font-medium"></p>
+
+      <!-- Rivelazione Primo Regalo Fisico -->
+      <div id="rewardQ1" aria-live="polite" class="hidden p-4 sm:p-5 rounded-xl bg-noirBg border-2 border-brass space-y-1.5">
+        <span class="block text-xs font-bold uppercase tracking-widest text-brass">
+          Primo Regalo Sbloccato
+        </span>
+        <p id="gift1TextDisplay" class="text-base sm:text-lg font-semibold text-textPrimary leading-relaxed"></p>
+      </div>
+
+      <!-- Aiuto con Penitenza Giocosa -->
+      <div class="pt-2 border-t border-brass/20">
+        <button type="button" id="helpBtnQ1" onclick="askHelp(1)"
+          class="touch-target text-sm font-semibold text-brass hover:text-brassHover underline underline-offset-4">
+          Chiedi un aiuto al banco (richiede pegno giocoso)
+        </button>
+        <div id="penanceQ1" class="hidden mt-3 p-4 rounded-xl bg-crimson/20 border border-crimsonLight/50 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-crimsonLight">Pegno d’Albergo</p>
+          <p class="text-base text-textPrimary">
+            Suona la campanella d’ottone nella barra in basso tre volte e confessa ad alta voce un piccolo peccato di questo Natale.
+          </p>
+          <button type="button" onclick="confirmPenance(1)"
+            class="touch-target px-4 py-2.5 rounded-lg bg-crimson text-textPrimary font-bold text-xs uppercase tracking-wider border border-brass/60">
+            ✓ Pegno eseguito — Mostra indizio
+          </button>
+        </div>
+        <div id="hintQ1" class="hidden mt-3 p-4 rounded-xl bg-noirElevated border border-brass/40">
+          <p class="text-base text-textPrimary">
+            <strong>Indizio:</strong> È il secondo cilindro posato sul banco, accanto all’evidenziatore: pesa di più ed è un pigmento scuro.
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <!-- =================================================================== -->
+    <!-- DOMANDA 2 — SOLO OSSERVAZIONE (NESSUN REGALO)                       -->
+    <!-- =================================================================== -->
+    <article id="cardQ2" class="p-5 sm:p-6 rounded-2xl bg-noirSurface border border-textSecondary/25 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-noirElevated text-textSecondary border border-textSecondary/30">
+          Solo deduzione • Nessun regalo
+        </span>
+        <span id="statusQ2" class="text-xs font-semibold text-textSecondary">Da verificare</span>
+      </div>
+
+      <div>
+        <label for="inputQ2" class="block text-lg sm:text-xl font-bold text-textPrimary">
+          2. Cos’è l’altro elemento sul banco che le fa da nemesi?
+        </label>
+        <p class="text-sm text-textSecondary mt-1">
+          Il notaio dell’invisibilità con la punta consumata in diagonale.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <input id="inputQ2" type="text" autocomplete="off" placeholder="Scrivi la tua risposta..."
+          onkeydown="if(event.key==='Enter') submitQuestion(2)"
+          class="touch-target flex-grow px-4 py-3 rounded-xl bg-noirBg border-2 border-textSecondary/35 text-textPrimary text-base placeholder:text-textSecondary/55 focus:border-brass">
+        <button type="button" id="btnQ2" onclick="submitQuestion(2)"
+          class="touch-target px-6 py-3 rounded-xl bg-noirElevated hover:bg-noirElevated/80 border border-brass/50 text-brass font-bold text-sm uppercase tracking-wider transition">
+          Verifica
+        </button>
+      </div>
+
+      <p id="fbQ2" aria-live="polite" class="hidden text-base font-medium"></p>
+
+      <div id="rewardQ2" aria-live="polite" class="hidden p-4 rounded-xl bg-noirElevated border border-sage/60">
+        <p class="text-xs font-bold uppercase tracking-wider text-sage mb-1">Nota d’Archivio Confermata</p>
+        <p class="text-base text-textPrimary">
+          Esatto: l’evidenziatore. Segna il bordo delle righe altrui perché il mondo resti ordinato, mentre l’altro cilindro lo sfonda da dentro.
+        </p>
+      </div>
+
+      <div class="pt-2 border-t border-textSecondary/15">
+        <button type="button" id="helpBtnQ2" onclick="askHelp(2)"
+          class="touch-target text-sm font-semibold text-textSecondary hover:text-brass underline underline-offset-4">
+          Chiedi un aiuto (richiede pegno giocoso)
+        </button>
+        <div id="penanceQ2" class="hidden mt-3 p-4 rounded-xl bg-crimson/20 border border-crimsonLight/50 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-crimsonLight">Pegno d’Albergo</p>
+          <p class="text-base text-textPrimary">
+            Fai un inchino impeccabile da receptionist davanti a chi è nella stanza con te.
+          </p>
+          <button type="button" onclick="confirmPenance(2)"
+            class="touch-target px-4 py-2.5 rounded-lg bg-crimson text-textPrimary font-bold text-xs uppercase tracking-wider border border-brass/60">
+            ✓ Pegno eseguito — Mostra indizio
+          </button>
+        </div>
+        <div id="hintQ2" class="hidden mt-3 p-4 rounded-xl bg-noirElevated border border-textSecondary/30">
+          <p class="text-base text-textPrimary">
+            <strong>Indizio:</strong> È l’oggetto d’ufficio usato per undici anni per sottolineare in giallo o rosa pallido i meriti degli altri.
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <!-- =================================================================== -->
+    <!-- DOMANDA 3 — CON REGALO FISICO (SECONDO LASCITO)                     -->
+    <!-- =================================================================== -->
+    <article id="cardQ3" class="p-5 sm:p-6 rounded-2xl bg-noirSurface border border-brass/45 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-brass text-noirBg">
+          <span aria-hidden="true">🎁</span> Premio fisico associato • 2° Regalo
+        </span>
+        <span id="statusQ3" class="text-xs font-semibold text-textSecondary">Da sbloccare</span>
+      </div>
+
+      <div>
+        <label for="inputQ3" class="block text-lg sm:text-xl font-bold text-textPrimary">
+          3. Quali sono i due numeri delle chiavi scambiate sulla bacheca?
+        </label>
+        <p class="text-sm text-textSecondary mt-1">
+          Si sono scambiate il posto da sole mentre il disco girava sul vuoto.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <input id="inputQ3" type="text" autocomplete="off" placeholder="Es. 12 e 24..."
+          onkeydown="if(event.key==='Enter') submitQuestion(3)"
+          class="touch-target flex-grow px-4 py-3 rounded-xl bg-noirBg border-2 border-brass/40 text-textPrimary text-base placeholder:text-textSecondary/55 focus:border-brass">
+        <button type="button" id="btnQ3" onclick="submitQuestion(3)"
+          class="touch-target px-6 py-3 rounded-xl bg-brass hover:bg-brassHover text-noirBg font-bold text-sm uppercase tracking-wider transition">
+          Verifica
+        </button>
+      </div>
+
+      <p id="fbQ3" aria-live="polite" class="hidden text-base font-medium"></p>
+
+      <!-- Rivelazione Secondo Regalo Fisico -->
+      <div id="rewardQ3" aria-live="polite" class="hidden p-4 sm:p-5 rounded-xl bg-noirBg border-2 border-brass space-y-1.5">
+        <span class="block text-xs font-bold uppercase tracking-widest text-brass">
+          Secondo Regalo Sbloccato
+        </span>
+        <p id="gift2TextDisplay" class="text-base sm:text-lg font-semibold text-textPrimary leading-relaxed"></p>
+      </div>
+
+      <div class="pt-2 border-t border-brass/20">
+        <button type="button" id="helpBtnQ3" onclick="askHelp(3)"
+          class="touch-target text-sm font-semibold text-brass hover:text-brassHover underline underline-offset-4">
+          Chiedi un aiuto al banco (richiede pegno giocoso)
+        </button>
+        <div id="penanceQ3" class="hidden mt-3 p-4 rounded-xl bg-crimson/20 border border-crimsonLight/50 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-crimsonLight">Pegno d’Albergo</p>
+          <p class="text-base text-textPrimary">
+            Brinda alzando il bicchiere verso lo specchio più vicino e di’: «Adesso la reception la tengo io.»
+          </p>
+          <button type="button" onclick="confirmPenance(3)"
+            class="touch-target px-4 py-2.5 rounded-lg bg-crimson text-textPrimary font-bold text-xs uppercase tracking-wider border border-brass/60">
+            ✓ Pegno eseguito — Mostra indizio
+          </button>
+        </div>
+        <div id="hintQ3" class="hidden mt-3 p-4 rounded-xl bg-noirElevated border border-brass/40">
+          <p class="text-base text-textPrimary">
+            <strong>Indizio:</strong> Guarda la quarta pagina del racconto: uno è un numero dispari sotto il 10, l’altro è sotto il 20.
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <!-- =================================================================== -->
+    <!-- DOMANDA 4 — SOLO OSSERVAZIONE (NESSUN REGALO)                       -->
+    <!-- =================================================================== -->
+    <article id="cardQ4" class="p-5 sm:p-6 rounded-2xl bg-noirSurface border border-textSecondary/25 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-noirElevated text-textSecondary border border-textSecondary/30">
+          Solo deduzione • Nessun regalo
+        </span>
+        <span id="statusQ4" class="text-xs font-semibold text-textSecondary">Da verificare</span>
+      </div>
+
+      <div>
+        <label for="inputQ4" class="block text-lg sm:text-xl font-bold text-textPrimary">
+          4. Chi è la vittima invisibile di questa notte senza cadavere?
+        </label>
+        <p class="text-sm text-textSecondary mt-1">
+          «È un delitto se muore solo chi ti teneva in piedi?»
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <input id="inputQ4" type="text" autocomplete="off" placeholder="Scrivi la tua deduzione..."
+          onkeydown="if(event.key==='Enter') submitQuestion(4)"
+          class="touch-target flex-grow px-4 py-3 rounded-xl bg-noirBg border-2 border-textSecondary/35 text-textPrimary text-base placeholder:text-textSecondary/55 focus:border-brass">
+        <button type="button" id="btnQ4" onclick="submitQuestion(4)"
+          class="touch-target px-6 py-3 rounded-xl bg-noirElevated hover:bg-noirElevated/80 border border-brass/50 text-brass font-bold text-sm uppercase tracking-wider transition">
+          Verifica
+        </button>
+      </div>
+
+      <p id="fbQ4" aria-live="polite" class="hidden text-base font-medium"></p>
+
+      <div id="rewardQ4" aria-live="polite" class="hidden p-4 rounded-xl bg-noirElevated border border-sage/60">
+        <p class="text-xs font-bold uppercase tracking-wider text-sage mb-1">Nota d’Archivio Confermata</p>
+        <p class="text-base text-textPrimary">
+          Esatto: la sua vecchia versione obbediente, la comparsa che per undici anni ha fatto la guardia ai pacchi degli altri.
+        </p>
+      </div>
+
+      <div class="pt-2 border-t border-textSecondary/15">
+        <button type="button" id="helpBtnQ4" onclick="askHelp(4)"
+          class="touch-target text-sm font-semibold text-textSecondary hover:text-brass underline underline-offset-4">
+          Chiedi un aiuto (richiede pegno giocoso)
+        </button>
+        <div id="penanceQ4" class="hidden mt-3 p-4 rounded-xl bg-crimson/20 border border-crimsonLight/50 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-crimsonLight">Pegno d’Albergo</p>
+          <p class="text-base text-textPrimary">
+            Racconta in dieci secondi qual è il regalo più assurdo che hai mai ricevuto a Natale.
+          </p>
+          <button type="button" onclick="confirmPenance(4)"
+            class="touch-target px-4 py-2.5 rounded-lg bg-crimson text-textPrimary font-bold text-xs uppercase tracking-wider border border-brass/60">
+            ✓ Pegno eseguito — Mostra indizio
+          </button>
+        </div>
+        <div id="hintQ4" class="hidden mt-3 p-4 rounded-xl bg-noirElevated border border-textSecondary/30">
+          <p class="text-base text-textPrimary">
+            <strong>Indizio:</strong> Non c’è nessun ospite ucciso: a uscire di scena è «l’altra», la sua vecchia sé che la teneva in piedi dietro il banco.
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <!-- =================================================================== -->
+    <!-- DOMANDA 5 — REGALO NASCOSTO DEL 26 DICEMBRE (DOPPIOFONDO)           -->
+    <!-- =================================================================== -->
+    <article id="cardQ5" class="p-5 sm:p-6 rounded-2xl bg-noirSurface border-2 border-crimsonLight/50 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-crimson text-textPrimary border border-brass/60">
+          <span aria-hidden="true">🗝️</span> Regalo Nascosto • 26 Dicembre
+        </span>
+        <span id="statusQ5" class="text-xs font-semibold text-crimsonLight">Sigillo attivo</span>
+      </div>
+
+      <!-- Stato Bloccato prima del 26 Dicembre -->
+      <div id="q5LockedView" class="py-3 space-y-2.5">
+        <h3 class="text-lg sm:text-xl font-bold text-textPrimary">
+          5. L’ultima regola del mestiere (Chiusa fino al 26 Dicembre)
+        </h3>
+        <p class="text-base text-textSecondary leading-relaxed">
+          «I veri colpi—e i veri regali—non si lasciano mai in bella vista sotto l’albero. Torna qui domani, <strong class="text-textPrimary">26 dicembre</strong>: l’ultima domanda svelerà il nascondiglio finale.»
+        </p>
+        <p id="dateStatusLabel" class="text-xs font-semibold text-brass pt-1"></p>
+      </div>
+
+      <!-- Stato Sbloccato dal 26 Dicembre -->
+      <div id="q5UnlockedView" class="hidden space-y-4">
+        <div>
+          <label for="inputQ5" class="block text-lg sm:text-xl font-bold text-textPrimary">
+            5. Cosa nasconde la tasca della divisa che pesa come una carta truccata?
+          </label>
+          <p class="text-sm text-textSecondary mt-1">
+            L’oggetto che apre la porta all’Accademia e chiude il caso zero.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="inputQ5" type="text" autocomplete="off" placeholder="Scrivi cos'ha in tasca..."
+            onkeydown="if(event.key==='Enter') submitQuestion(5)"
+            class="touch-target flex-grow px-4 py-3 rounded-xl bg-noirBg border-2 border-brass/50 text-textPrimary text-base placeholder:text-textSecondary/55 focus:border-brass">
+          <button type="button" id="btnQ5" onclick="submitQuestion(5)"
+            class="touch-target px-6 py-3 rounded-xl bg-crimson hover:bg-crimson/90 text-textPrimary font-bold text-sm uppercase tracking-wider border border-brass transition">
+            Rivela Nascondiglio
+          </button>
+        </div>
+
+        <p id="fbQ5" aria-live="polite" class="hidden text-base font-medium"></p>
+
+        <!-- Rivelazione Regalo Nascosto 26 Dicembre -->
+        <div id="rewardQ5" aria-live="polite" class="hidden p-5 rounded-xl bg-noirBg border-2 border-brass space-y-2 shadow-xl">
+          <span class="block text-xs font-bold uppercase tracking-widest text-brass">
+            Doppiofondo Aperto • Regalo Nascosto
+          </span>
+          <p id="secretGiftDisplay" class="text-lg sm:text-xl font-semibold text-textPrimary leading-relaxed"></p>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM BAR AUDIO COMPLETA (Play/Pausa, Mute, Volume, Campanella)      -->
+  <!-- ===================================================================== -->
+  <aside aria-label="Controlli audio"
+    class="bottom-dock fixed bottom-0 inset-x-0 z-40 bg-noirSurface/95 backdrop-blur-md border-t border-brass/40 px-3 pt-2.5 shadow-[0_-8px_24px_rgba(0,0,0,0.65)]">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+
+      <!-- Play / Pausa -->
+      <button type="button" id="btnAudioPlay" onclick="toggleAudioPlayback()" aria-pressed="false"
+        class="touch-target flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-noirElevated hover:bg-noirElevated/80 border border-brass/50 text-left transition">
+        <div class="w-8 h-8 rounded-full bg-noirBg border border-brass flex items-center justify-center shrink-0">
+          <svg id="vinylDiscIcon" class="w-4 h-4 text-brass vinyl-spinning vinyl-paused" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="12" cy="12" r="1.5" fill="#EBC474" stroke="none"/>
+          </svg>
+        </div>
+        <span id="audioStatusText" class="text-xs font-bold uppercase tracking-wider text-brass">
+          Play Audio
+        </span>
+      </button>
+
+      <!-- Mute rapido + Slider Volume -->
+      <div class="flex items-center gap-1.5 bg-noirElevated/70 border border-brass/25 rounded-xl px-2">
+        <button type="button" id="btnMuteToggle" onclick="toggleMute()" aria-label="Disattiva o riattiva audio" aria-pressed="false"
+          class="touch-target flex items-center justify-center text-textPrimary hover:text-brass transition">
+          <svg id="volIconOn" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+          <svg id="volIconMuted" class="w-5 h-5 hidden text-crimsonLight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+        <label for="masterVolumeSlider" class="sr-only">Volume colonna sonora</label>
+        <input id="masterVolumeSlider" type="range" min="0" max="1" step="0.05" value="0.7"
+          oninput="setMasterVolume(this.value)"
+          class="w-20 sm:w-28 accent-[#EBC474] cursor-pointer h-2 rounded-lg bg-noirBg">
+      </div>
+
+      <!-- Campanella d'ottone -->
+      <button type="button" onclick="ringReceptionBell(true)" aria-label="Suona la campanella della reception"
+        class="touch-target shrink-0 px-3.5 py-2 rounded-xl bg-brass hover:bg-brassHover text-noirBg font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow transition">
+        <svg id="bellIconSvg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span>Din</span>
+      </button>
+
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE REGIA (Fasi navigabili, Simulazione 26 Dic & Personalizzazione) -->
+  <!-- ===================================================================== -->
+  <div id="directorModal" role="dialog" aria-modal="true" aria-labelledby="dirModalTitle"
+    class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-noirSurface border-2 border-brass w-full max-w-lg rounded-2xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-brass/30 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brass">Controllo Scena</span>
+          <h2 id="dirModalTitle" class="text-xl font-bold text-textPrimary">Modalità Regista</h2>
+        </div>
+        <button type="button" onclick="toggleDirectorModal()" aria-label="Chiudi Regia"
+          class="touch-target rounded-lg border border-brass/40 text-textPrimary hover:bg-noirElevated font-bold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <!-- Navigazione rapida tra le fasi -->
+      <div class="space-y-2">
+        <span class="block text-xs font-bold uppercase tracking-wider text-brass">Salta alla Fase</span>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="directorGoTo('landing')"
+            class="touch-target px-3 py-2 rounded-xl bg-noirElevated border border-brass/40 text-textPrimary text-xs font-semibold hover:border-brass">
+            1. Biglietto
+          </button>
+          <button type="button" onclick="directorGoTo('reader')"
+            class="touch-target px-3 py-2 rounded-xl bg-noirElevated border border-brass/40 text-textPrimary text-xs font-semibold hover:border-brass">
+            2. Lettura Card
+          </button>
+          <button type="button" onclick="directorGoTo('questions')"
+            class="touch-target px-3 py-2 rounded-xl bg-noirElevated border border-brass/40 text-textPrimary text-xs font-semibold hover:border-brass">
+            3. Domande &amp; Doni
+          </button>
+        </div>
+      </div>
+
+      <!-- Simulazione 26 Dicembre -->
+      <div class="space-y-2">
+        <span class="block text-xs font-bold uppercase tracking-wider text-brass">Sigillo Temporale</span>
+        <button type="button" id="btnDirDec26" onclick="toggleSimulateDec26()"
+          class="touch-target w-full px-4 py-2.5 rounded-xl bg-noirElevated border border-crimsonLight/60 text-textPrimary font-semibold text-xs uppercase tracking-wider transition">
+          Simula 26 Dicembre (Sblocca Domanda 5): OFF
+        </button>
+      </div>
+
+      <!-- Personalizzazione Regali Fisici -->
+      <div class="space-y-3">
+        <div>
+          <label for="dirGift1" class="block text-xs font-bold uppercase tracking-wider text-brass mb-1">
+            Testo 1° Regalo Fisico (Domanda 1 — Arma del delitto)
+          </label>
+          <textarea id="dirGift1" rows="2"
+            class="w-full p-3 rounded-xl bg-noirBg border border-brass/45 text-textPrimary text-sm focus:border-brass"></textarea>
+        </div>
+        <div>
+          <label for="dirGift2" class="block text-xs font-bold uppercase tracking-wider text-brass mb-1">
+            Testo 2° Regalo Fisico (Domanda 3 — Chiavi 7 e 19)
+          </label>
+          <textarea id="dirGift2" rows="2"
+            class="w-full p-3 rounded-xl bg-noirBg border border-brass/45 text-textPrimary text-sm focus:border-brass"></textarea>
+        </div>
+        <div>
+          <label for="dirSecretGift" class="block text-xs font-bold uppercase tracking-wider text-brass mb-1">
+            Nascondiglio Regalo Finale (Domanda 5 — 26 Dicembre)
+          </label>
+          <textarea id="dirSecretGift" rows="2"
+            class="w-full p-3 rounded-xl bg-noirBg border border-brass/45 text-textPrimary text-sm focus:border-brass"></textarea>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-brass/25">
+        <button type="button" onclick="saveDirectorSettings()"
+          class="touch-target flex-1 py-3 px-4 rounded-xl bg-brass hover:bg-brassHover text-noirBg font-bold text-xs uppercase tracking-wider transition">
+          Salva Modifiche
+        </button>
+        <button type="button" onclick="resetAllState()"
+          class="touch-target py-3 px-4 rounded-xl border border-crimsonLight text-crimsonLight hover:bg-crimson/20 font-bold text-xs uppercase tracking-wider transition">
+          Reset Completo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: AUDIO ENGINE AFFIDABILE, SWIPE GESTURES & LOGICA 5 QUESITI -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. STATO PERSISTENTE
+    // =========================================================================
+    const STORAGE_KEY = 'una_storia_natale_ny_v3';
+
+    const defaultState = {
+      activeView: 'landing', // 'landing' | 'reader' | 'questions'
+      slideIndex: 0,
+      solved: { 1: false, 2: false, 3: false, 4: false, 5: false },
+      penanceShown: { 1: false, 2: false, 3: false, 4: false },
+      hintShown: { 1: false, 2: false, 3: false, 4: false },
+      simulateDec26: false,
+      gift1Text: "Apri la prima busta accanto all’albero a sinistra: è il tuo primo regalo di Natale.",
+      gift2Text: "Chiedi al tuo complice il pacchetto numerato 7/19: il secondo regalo è tuo.",
+      secretGiftText: "Cerca nella tasca interna del cappotto all’ingresso (o nel cassetto più alto): il regalo nascosto ti aspetta lì."
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState,
+          ...parsed,
+          solved: { ...defaultState.solved, ...(parsed.solved || {}) },
+          penanceShown: { ...defaultState.penanceShown, ...(parsed.penanceShown || {}) },
+          hintShown: { ...defaultState.hintShown, ...(parsed.hintShown || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. MOTORE AUDIO WEB AUDIO API (Autoplay sbloccato & livello ben udibile)
+    // =========================================================================
+    let audioCtx = null;
+    let masterGain = null;
+    let vinylGain = null;
+    let isPlaying = false;
+    let isMuted = false;
+    let savedVolume = 0.7;
+    let musicMood = 'lounge'; // 'lounge' | 'mystery'
+    let loopTimer = null;
+    let beatStep = 0;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = isMuted ? 0 : savedVolume;
+        masterGain.connect(audioCtx.destination);
+
+        createVinylNoiseLayer();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function createVinylNoiseLayer() {
+      const len = audioCtx.sampleRate * 3;
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        const pop = Math.random() > 0.9982 ? (Math.random() * 2 - 1) * 0.85 : 0;
+        ch[i] = white * 0.025 + pop * 0.16;
+      }
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1650;
+      bp.Q.value = 0.85;
+
+      vinylGain = audioCtx.createGain();
+      vinylGain.gain.value = 0;
+
+      src.connect(bp);
+      bp.connect(vinylGain);
+      vinylGain.connect(masterGain);
+      src.start();
+    }
+
+    function startAutoplayMusic(mood = 'lounge') {
+      ensureAudioContext();
+      musicMood = mood;
+
+      if (!isPlaying) {
+        isPlaying = true;
+        beatStep = 0;
+        if (vinylGain) {
+          vinylGain.gain.setValueAtTime(0.55, audioCtx.currentTime);
+        }
+        // Primo accordo immediato nel tick sincrono del gesto utente
+        tickMusicSequencer();
+      } else {
+        if (loopTimer) clearTimeout(loopTimer);
+        tickMusicSequencer();
+      }
+      updateAudioControlsUI();
+    }
+
+    function stopMusic() {
+      isPlaying = false;
+      if (loopTimer) {
+        clearTimeout(loopTimer);
+        loopTimer = null;
+      }
+      if (vinylGain && audioCtx) {
+        vinylGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.15);
+      }
+      updateAudioControlsUI();
+    }
+
+    function toggleAudioPlayback() {
+      if (isPlaying) {
+        stopMusic();
+      } else {
+        startAutoplayMusic(state.activeView === 'questions' ? 'mystery' : 'lounge');
+      }
+    }
+
+    function setMasterVolume(val) {
+      savedVolume = parseFloat(val);
+      if (savedVolume > 0 && isMuted) {
+        isMuted = false;
+      }
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(isMuted ? 0 : savedVolume, audioCtx.currentTime, 0.05);
+      }
+      updateAudioControlsUI();
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(isMuted ? 0 : savedVolume, audioCtx.currentTime, 0.05);
+      }
+      updateAudioControlsUI();
+    }
+
+    function updateAudioControlsUI() {
+      const playBtn = document.getElementById('btnAudioPlay');
+      const disc = document.getElementById('vinylDiscIcon');
+      const label = document.getElementById('audioStatusText');
+      const muteBtn = document.getElementById('btnMuteToggle');
+      const iconOn = document.getElementById('volIconOn');
+      const iconMuted = document.getElementById('volIconMuted');
+
+      playBtn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+      if (isPlaying) {
+        disc.classList.remove('vinyl-paused');
+        label.textContent = 'Pausa Audio';
+      } else {
+        disc.classList.add('vinyl-paused');
+        label.textContent = 'Play Audio';
+      }
+
+      muteBtn.setAttribute('aria-pressed', isMuted ? 'true' : 'false');
+      if (isMuted || savedVolume === 0) {
+        iconOn.classList.add('hidden');
+        iconMuted.classList.remove('hidden');
+      } else {
+        iconOn.classList.remove('hidden');
+        iconMuted.classList.add('hidden');
+      }
+    }
+
+    function tickMusicSequencer() {
+      if (!isPlaying || !audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      if (musicMood === 'lounge') {
+        // Jazz notturno caldo e ben udibile (Contrabbasso + Piano elettrico + Tromba con sordina)
+        const bassSeq = [73.42, 87.31, 110.00, 116.54, 110.00, 98.00, 82.41, 65.41];
+        synthBass(bassSeq[beatStep % bassSeq.length], now, 0.72);
+
+        if (beatStep % 4 === 0) {
+          const chord = (beatStep % 8 === 0)
+            ? [146.83, 174.61, 220.00, 261.63] // Dm7
+            : [130.81, 164.81, 196.00, 246.94]; // Cmaj7
+          synthWarmKeys(chord, now, 2.7);
+        }
+
+        if (beatStep % 8 === 2) {
+          synthMutedHorn([440.00, 415.30, 349.23], now);
+        } else if (beatStep % 16 === 11) {
+          synthMutedHorn([329.63, 293.66], now);
+        }
+
+        if (beatStep % 2 === 1) {
+          synthVinylTchak(now);
+        }
+
+        beatStep++;
+        loopTimer = setTimeout(tickMusicSequencer, 760);
+      } else {
+        // Atmosfera investigativa (Orologio reception + Basso sincopato)
+        synthClockTick(now, beatStep % 2 === 0);
+
+        const pulseNotes = [55.00, 0, 55.00, 65.41, 55.00, 0, 51.91, 49.00];
+        const f = pulseNotes[beatStep % pulseNotes.length];
+        if (f > 0) synthBass(f, now, 0.36);
+
+        if (beatStep % 8 === 0) {
+          synthWarmKeys([110.00, 164.81, 233.08], now, 2.8);
+        }
+
+        beatStep++;
+        loopTimer = setTimeout(tickMusicSequencer, 430);
+      }
+    }
+
+    function synthBass(freq, time, dur) {
+      const osc = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, time);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.985, time + dur);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(420, time);
+      filter.frequency.exponentialRampToValueAtTime(140, time + dur);
+
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.linearRampToValueAtTime(0.42, time + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+      osc.start(time);
+      osc.stop(time + dur + 0.05);
+    }
+
+    function synthWarmKeys(freqs, time, dur) {
+      freqs.forEach(f => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, time);
+
+        filter.type = 'lowpass';
+        filter.frequency.value = 780;
+
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(0.085, time + 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+        osc.start(time);
+        osc.stop(time + dur + 0.08);
+      });
+    }
+
+    function synthMutedHorn(notes, startTime) {
+      notes.forEach((f, idx) => {
+        const t = startTime + idx * 0.54;
+        const osc = audioCtx.createOscillator();
+        const bp = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f, t);
+
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1020, t);
+        bp.Q.value = 4.2;
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.095, t + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
+
+        osc.connect(bp);
+        bp.connect(gain);
+        gain.connect(masterGain);
+        osc.start(t);
+        osc.stop(t + 0.52);
+      });
+    }
+
+    function synthVinylTchak(time) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(155, time);
+      osc.frequency.exponentialRampToValueAtTime(48, time + 0.04);
+
+      gain.gain.setValueAtTime(0.045, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.045);
+
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(time);
+      osc.stop(time + 0.05);
+    }
+
+    function synthClockTick(time, isHigh) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(isHigh ? 1420 : 1020, time);
+      osc.frequency.exponentialRampToValueAtTime(240, time + 0.025);
+
+      gain.gain.setValueAtTime(0.09, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.03);
+
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(time);
+      osc.stop(time + 0.035);
+    }
+
+    function ringReceptionBell(animate = true) {
+      ensureAudioContext();
+      const now = audioCtx.currentTime;
+      const partials = [
+        { freq: 1567.98, amp: 0.28, decay: 1.5 },
+        { freq: 3135.96, amp: 0.13, decay: 0.85 },
+        { freq: 4210.00, amp: 0.09, decay: 0.45 },
+        { freq: 2349.32, amp: 0.11, decay: 1.0 }
+      ];
+
+      partials.forEach(p => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(p.freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(p.amp, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + p.decay);
+
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + p.decay + 0.05);
+      });
+
+      if (animate) {
+        const bell = document.getElementById('bellIconSvg');
+        if (bell) {
+          bell.classList.remove('bell-animate');
+          void bell.offsetWidth;
+          bell.classList.add('bell-animate');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. NAVIGAZIONE TRA LE VIEW & GESTURE SWIPE DEL READER
+    // =========================================================================
+    const TOTAL_SLIDES = 5;
+    let isAutoScrolling = false;
+
+    function openStoryReader() {
+      // Sblocca e avvia la colonna sonora direttamente nel gestore click sincrono
+      startAutoplayMusic('lounge');
+      ringReceptionBell(false);
+
+      state.activeView = 'reader';
+      saveState();
+      renderViews();
+      goToStorySlide(state.slideIndex, false);
+    }
+
+    function enterQuestionsView() {
+      state.activeView = 'questions';
+      saveState();
+      startAutoplayMusic('mystery');
+      ringReceptionBell(true);
+      renderViews();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function returnToReader() {
+      state.activeView = 'reader';
+      saveState();
+      startAutoplayMusic('lounge');
+      renderViews();
+      goToStorySlide(state.slideIndex, false);
+    }
+
+    function initSwipeAndScrollGestures() {
+      const track = document.getElementById('readerTrack');
+      if (!track) return;
+
+      // 1) Sincronizza indice durante scroll-snap nativo (touch & trackpad)
+      let scrollTimer = null;
+      track.addEventListener('scroll', () => {
+        if (isAutoScrolling) return;
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          const w = track.clientWidth;
+          if (w > 0) {
+            const idx = Math.round(track.scrollLeft / w);
+            if (idx >= 0 && idx < TOTAL_SLIDES && idx !== state.slideIndex) {
+              state.slideIndex = idx;
+              saveState();
+              updateSlideDots();
+            }
+          }
+        }, 50);
+      }, { passive: true });
+
+      // 2) Supporto esplicito gesture Touch Swipe (touchstart / touchend)
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      track.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      track.addEventListener('touchend', (e) => {
+        if (e.changedTouches.length === 1) {
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            stepStorySlide(dx < 0 ? 1 : -1);
+          }
+        }
+      }, { passive: true });
+
+      // 3) Supporto Drag con mouse su desktop
+      let isMouseDown = false;
+      let mouseStartX = 0;
+
+      track.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        isMouseDown = true;
+        mouseStartX = e.clientX;
+      });
+
+      window.addEventListener('mouseup', (e) => {
+        if (!isMouseDown) return;
+        isMouseDown = false;
+        const dx = e.clientX - mouseStartX;
+        if (Math.abs(dx) > 50) {
+          stepStorySlide(dx < 0 ? 1 : -1);
+        }
+      });
+
+      // 4) Frecce da tastiera
+      track.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepStorySlide(1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepStorySlide(-1);
+        }
+      });
+    }
+
+    function stepStorySlide(delta) {
+      const next = Math.max(0, Math.min(TOTAL_SLIDES - 1, state.slideIndex + delta));
+      goToStorySlide(next, true);
+    }
+
+    function goToStorySlide(idx, smooth = true) {
+      const track = document.getElementById('readerTrack');
+      if (!track) return;
+
+      state.slideIndex = idx;
+      saveState();
+      updateSlideDots();
+
+      isAutoScrolling = true;
+      track.scrollTo({
+        left: idx * track.clientWidth,
+        behavior: smooth ? 'smooth' : 'auto'
+      });
+
+      setTimeout(() => {
+        isAutoScrolling = false;
+      }, smooth ? 380 : 30);
+    }
+
+    function updateSlideDots() {
+      const idx = state.slideIndex;
+      const prevBtn = document.getElementById('btnSlidePrev');
+      const nextBtn = document.getElementById('btnSlideNext');
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (nextBtn) nextBtn.disabled = idx === TOTAL_SLIDES - 1;
+
+      for (let i = 0; i < TOTAL_SLIDES; i++) {
+        const dot = document.getElementById(`slideDot${i}`);
+        if (!dot) continue;
+        const active = i === idx;
+        dot.setAttribute('aria-selected', active ? 'true' : 'false');
+        const bar = dot.querySelector('.dot-bar');
+        if (bar) {
+          bar.className = active
+            ? 'dot-bar w-6 h-2 rounded-full bg-brass transition-all'
+            : 'dot-bar w-2 h-2 rounded-full bg-textSecondary/40 transition-all';
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. LOGICA DELLE 5 DOMANDE & PENITENZE GIOCOSE
+    // =========================================================================
+    function cleanStr(s) {
+      return s
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .trim();
+    }
+
+    const questionRules = {
+      1: {
+        keywords: ['rossetto', 'cilindro', 'secondo', 'rosa', 'sangue', 'pigmento', 'trucco', 'labbra', 'bossolo'],
+        wrongMsg: "«Non ancora. Guarda bene accanto all’evidenziatore: è il secondo cilindro, pesa di più ed è color rosa sangue...»"
+      },
+      2: {
+        keywords: ['evidenziatore', 'primo', 'cilindro', 'pennarello', 'giallo', 'rosa pallido', 'notaio'],
+        wrongMsg: "«Acqua. Rileggi la seconda scena: ha la punta smussata in diagonale e segna le righe degli altri...»"
+      },
+      3: {
+        checkCustom: (val) => (val.includes('7') || val.includes('sette')) && (val.includes('19') || val.includes('diciannove')),
+        wrongMsg: "«Controlla meglio la quarta scena: servono entrambi i numeri delle due chiavi scambiate sulla bacheca.»"
+      },
+      4: {
+        keywords: ['altra', 'se', 'stessa', 'vecchia', 'receptionist', 'comparsa', 'riflesso', 'specchio', 'nessuno', 'propria', 'guardia'],
+        wrongMsg: "«Pensa al delitto senza cadavere: chi teneva in piedi la Signorina dietro il banco per undici anni?»"
+      },
+      5: {
+        keywords: ['busta', 'invito', 'lettera', 'accademia', 'carta', 'mittente'],
+        wrongMsg: "«Rileggi l’ultima scena: cosa pesa nella tasca della divisa come una carta truccata?»"
+      }
+    };
+
+    function submitQuestion(qNum) {
+      const input = document.getElementById(`inputQ${qNum}`);
+      const fb = document.getElementById(`fbQ${qNum}`);
+      const val = cleanStr(input.value);
+
+      if (!val) {
+        fb.textContent = "Il registro non accetta righe bianche. Scrivi una risposta.";
+        fb.className = "text-base font-medium text-crimsonLight block";
+        return;
+      }
+
+      const rule = questionRules[qNum];
+      const ok = rule.checkCustom
+        ? rule.checkCustom(val)
+        : rule.keywords.some(k => val.includes(k));
+
+      if (ok) {
+        state.solved[qNum] = true;
+        saveState();
+        ringReceptionBell(true);
+        fb.classList.add('hidden');
+        renderQuestionsUI();
+      } else {
+        fb.textContent = rule.wrongMsg;
+        fb.className = "text-base font-medium text-crimsonLight block";
+      }
+    }
+
+    function askHelp(qNum) {
+      state.penanceShown[qNum] = true;
+      saveState();
+      renderQuestionsUI();
+    }
+
+    function confirmPenance(qNum) {
+      ringReceptionBell(true);
+      state.hintShown[qNum] = true;
+      saveState();
+      renderQuestionsUI();
+    }
+
+    function isDec26Unlocked() {
+      if (state.simulateDec26) return true;
+      const now = new Date();
+      const m = now.getMonth(); // 11 = Dicembre
+      const d = now.getDate();
+      if (m === 11 && d >= 26) return true;
+      if (m === 0) return true;
+      return false;
+    }
+
+    function renderQuestionsUI() {
+      // Popola testi personalizzabili dei regali
+      document.getElementById('gift1TextDisplay').textContent = state.gift1Text;
+      document.getElementById('gift2TextDisplay').textContent = state.gift2Text;
+      document.getElementById('secretGiftDisplay').textContent = state.secretGiftText;
+
+      // Stato Domande 1..4
+      [1, 2, 3, 4].forEach(num => {
+        const isSolved = state.solved[num];
+        const statusEl = document.getElementById(`statusQ${num}`);
+        const inputEl = document.getElementById(`inputQ${num}`);
+        const btnEl = document.getElementById(`btnQ${num}`);
+        const rewardEl = document.getElementById(`rewardQ${num}`);
+
+        if (isSolved) {
+          statusEl.textContent = 'Verificato ✓';
+          statusEl.className = 'text-xs font-bold text-brass';
+          inputEl.disabled = true;
+          btnEl.disabled = true;
+          btnEl.classList.add('opacity-50', 'cursor-not-allowed');
+          rewardEl.classList.remove('hidden');
+        }
+
+        const helpBtn = document.getElementById(`helpBtnQ${num}`);
+        const penBox = document.getElementById(`penanceQ${num}`);
+        const hintBox = document.getElementById(`hintQ${num}`);
+
+        if (state.hintShown[num]) {
+          helpBtn.classList.add('hidden');
+          penBox.classList.add('hidden');
+          hintBox.classList.remove('hidden');
+        } else if (state.penanceShown[num]) {
+          helpBtn.classList.add('hidden');
+          penBox.classList.remove('hidden');
+        }
+      });
+
+      // Stato Domanda 5 (26 Dicembre)
+      const unlocked26 = isDec26Unlocked();
+      const lockedView = document.getElementById('q5LockedView');
+      const unlockedView = document.getElementById('q5UnlockedView');
+      const statusQ5 = document.getElementById('statusQ5');
+      const dateLabel = document.getElementById('dateStatusLabel');
+
+      const today = new Date();
+      dateLabel.textContent = `Data attuale sul registro: ${today.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+
+      if (unlocked26) {
+        lockedView.classList.add('hidden');
+        unlockedView.classList.remove('hidden');
+        statusQ5.textContent = state.solved[5] ? 'Svelato ✓' : 'Aperto oggi';
+        statusQ5.className = 'text-xs font-bold text-brass';
+
+        if (state.solved[5]) {
+          document.getElementById('inputQ5').disabled = true;
+          document.getElementById('btnQ5').disabled = true;
+          document.getElementById('btnQ5').classList.add('opacity-50', 'cursor-not-allowed');
+          document.getElementById('rewardQ5').classList.remove('hidden');
+        }
+      } else {
+        lockedView.classList.remove('hidden');
+        unlockedView.classList.add('hidden');
+        statusQ5.textContent = 'Sigillo attivo';
+        statusQ5.className = 'text-xs font-semibold text-crimsonLight';
+      }
+    }
+
+    // =========================================================================
+    // 5. MODALITÀ REGISTA
+    // =========================================================================
+    function toggleDirectorModal() {
+      const modal = document.getElementById('directorModal');
+      const hidden = modal.classList.contains('hidden');
+      if (hidden) {
+        document.getElementById('dirGift1').value = state.gift1Text;
+        document.getElementById('dirGift2').value = state.gift2Text;
+        document.getElementById('dirSecretGift').value = state.secretGiftText;
+        updateDirDec26Btn();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function updateDirDec26Btn() {
+      const btn = document.getElementById('btnDirDec26');
+      btn.textContent = `Simula 26 Dicembre (Sblocca Domanda 5): ${state.simulateDec26 ? 'ATTIVO ✓' : 'OFF'}`;
+      if (state.simulateDec26) {
+        btn.classList.add('bg-crimson', 'border-brass');
+      } else {
+        btn.classList.remove('bg-crimson', 'border-brass');
+      }
+    }
+
+    function toggleSimulateDec26() {
+      state.simulateDec26 = !state.simulateDec26;
+      saveState();
+      updateDirDec26Btn();
+      renderQuestionsUI();
+    }
+
+    function directorGoTo(viewName) {
+      state.activeView = viewName;
+      saveState();
+      renderViews();
+      toggleDirectorModal();
+      if (viewName === 'reader') {
+        goToStorySlide(state.slideIndex, false);
+      }
+    }
+
+    function saveDirectorSettings() {
+      const g1 = document.getElementById('dirGift1').value.trim();
+      const g2 = document.getElementById('dirGift2').value.trim();
+      const sec = document.getElementById('dirSecretGift').value.trim();
+      if (g1) state.gift1Text = g1;
+      if (g2) state.gift2Text = g2;
+      if (sec) state.secretGiftText = sec;
+      saveState();
+      renderQuestionsUI();
+      toggleDirectorModal();
+    }
+
+    function resetAllState() {
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      [1, 2, 3, 4, 5].forEach(n => {
+        const inp = document.getElementById(`inputQ${n}`);
+        if (inp) { inp.value = ''; inp.disabled = false; }
+        const btn = document.getElementById(`btnQ${n}`);
+        if (btn) { btn.disabled = false; btn.classList.remove('opacity-50', 'cursor-not-allowed'); }
+        const rew = document.getElementById(`rewardQ${n}`);
+        if (rew) rew.classList.add('hidden');
+      });
+      stopMusic();
+      renderViews();
+      toggleDirectorModal();
+    }
+
+    // =========================================================================
+    // 6. RENDERING PRINCIPALE
+    // =========================================================================
+    function renderViews() {
+      const landing = document.getElementById('viewLanding');
+      const reader = document.getElementById('viewReader');
+      const questions = document.getElementById('viewQuestions');
+
+      landing.classList.toggle('hidden', state.activeView !== 'landing');
+      reader.classList.toggle('hidden', state.activeView !== 'reader');
+      questions.classList.toggle('hidden', state.activeView !== 'questions');
+
+      updateSlideDots();
+      renderQuestionsUI();
+      updateAudioControlsUI();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initSwipeAndScrollGestures();
+      renderViews();
+
+      if (state.activeView === 'reader') {
+        goToStorySlide(state.slideIndex, false);
+      }
+
+      // Sblocco automatico AudioContext al primo tocco ovunque se l'utente rientra direttamente nel reader
+      const unlockOnce = () => {
+        if (state.activeView !== 'landing' && !isPlaying) {
+          startAutoplayMusic(state.activeView === 'questions' ? 'mystery' : 'lounge');
+        }
+        window.removeEventListener('pointerdown', unlockOnce);
+      };
+      window.addEventListener('pointerdown', unlockOnce, { once: true });
+    });
+  </script>
+</body>
+</html>
