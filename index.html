@@ -50,11 +50,11 @@
       margin: 0;
     }
 
-    /* Tipografia pura e pulita per la lettura: 20px Serif, zero orpelli */
+    /* Tipografia pura e pulita per la lettura: Serif responsive, zero orpelli */
     .story-paragraph {
       font-family: 'Literata', Georgia, serif;
-      font-size: 20px;
-      line-height: 1.72;
+      font-size: clamp(16px, 4.5vw, 20px);
+      line-height: 1.78;
       color: #F6F3EC;
       letter-spacing: 0.004em;
       font-optical-sizing: auto;
@@ -180,9 +180,64 @@
       animation: bellShake 0.55s ease-in-out;
     }
 
+    /* Reveal pop per sblocco regali */
+    @keyframes revealPop {
+      0%   { transform: scale(0.93) translateY(10px); opacity: 0; }
+      65%  { transform: scale(1.03) translateY(-3px); opacity: 1; }
+      100% { transform: scale(1)    translateY(0);    opacity: 1; }
+    }
+    .reveal-pop { animation: revealPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* Fade-in-up per le card domande */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
+
+    /* Shimmer bordo Q5 */
+    @keyframes shimmerMove {
+      0%   { background-position: -300% 0; }
+      100% { background-position:  300% 0; }
+    }
+    .shimmer-ring {
+      position: relative;
+    }
+    .shimmer-ring::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      background: linear-gradient(90deg,
+        #982B33 0%, #EBC474 30%, #F3949B 50%, #EBC474 70%, #982B33 100%
+      );
+      background-size: 300% auto;
+      animation: shimmerMove 3.5s linear infinite;
+      z-index: -1;
+    }
+
+    /* Glow pulse sul regalo sbloccato */
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(235, 196, 116, 0); }
+      50%       { box-shadow: 0 0 24px 6px rgba(235, 196, 116, 0.28); }
+    }
+    .glow-pulse { animation: glowPulse 2.4s ease-in-out infinite; }
+
+    /* Progress bar domande */
+    #questionProgress {
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Bottom bar più compatta su schermi piccoli */
+    @media (max-height: 680px) {
+      :root { --bottom-bar-h: 62px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .reader-track { scroll-behavior: auto; }
-      .anim-float, .anim-sway, .anim-train, .anim-snow, .anim-ripple, .vinyl-spinning, .bell-animate {
+      .anim-float, .anim-sway, .anim-train, .anim-snow, .anim-ripple,
+      .vinyl-spinning, .bell-animate, .reveal-pop, .fade-in-up,
+      .shimmer-ring::before, .glow-pulse {
         animation: none !important;
       }
       * { transition-duration: 0.01ms !important; }
@@ -615,75 +670,80 @@
   <main id="viewQuestions" aria-label="Registro della Reception — Domande"
     class="hidden flex-grow w-full max-w-2xl mx-auto px-4 pt-6 pb-32 space-y-6">
 
+    <!-- Progress Bar Globale -->
+    <div class="w-full h-1 bg-noirElevated rounded-full overflow-hidden">
+      <div id="questionProgress" class="h-full rounded-full bg-gradient-to-r from-crimson via-brass to-brassHover" style="width:0%"></div>
+    </div>
+
     <!-- Intestazione Registro + Pulsante per rileggere il racconto -->
     <div class="p-5 sm:p-6 rounded-2xl bg-noirSurface border border-brass/40 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <span class="text-xs font-bold uppercase tracking-widest text-brass">
-          Fascicolo Zero • Registro Notturno
+          Fascicolo Zero · Registro Notturno
         </span>
         <button type="button" onclick="returnToReader()"
           class="touch-target px-3 py-1.5 rounded-lg border border-brass/40 hover:border-brass text-xs font-semibold text-brass transition">
-          ← Rileggi il racconto
+          ← Rileggi
         </button>
       </div>
       <h2 class="font-story text-2xl sm:text-3xl text-textPrimary">
         Cinque domande sul banco
       </h2>
-      <p class="text-base text-textSecondary leading-relaxed">
-        Alcuni quesiti sbloccano subito un <strong class="text-brass">premio fisico</strong>; altri servono soltanto a dimostrare all’Accademia che sai leggere ciò che resta nell’ombra. L’ultima pagina aprirà il doppiofondo il <strong class="text-textPrimary">26 dicembre</strong>.
+      <p class="text-sm text-textSecondary leading-relaxed">
+        Ogni risposta giusta svela un lascito. L’ultimo doppiofondo si apre il <strong class="text-textPrimary">26 dicembre</strong>.
       </p>
     </div>
 
     <!-- =================================================================== -->
-    <!-- DOMANDA 1 — CON REGALO FISICO (PRIMO LASCITO)                       -->
+    <!-- DOMANDA 1 — PRIMO LASCITO: evidenziatore rossetto                   -->
     <!-- =================================================================== -->
-    <article id="cardQ1" class="p-5 sm:p-6 rounded-2xl bg-noirSurface border border-brass/45 space-y-4">
+    <article id="cardQ1" class="fade-in-up p-5 sm:p-6 rounded-2xl bg-noirSurface border border-brass/45 space-y-4" style="animation-delay:0.05s; opacity:0;">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-brass text-noirBg">
-          <span aria-hidden="true">🎁</span> Premio fisico associato • 1° Regalo
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-brass/15 border border-brass/60 text-brass">
+          1° Lascito · Traccia sul banco
         </span>
         <span id="statusQ1" class="text-xs font-semibold text-textSecondary">Da sbloccare</span>
       </div>
 
       <div>
-        <label for="inputQ1" class="block text-lg sm:text-xl font-bold text-textPrimary">
-          1. Qual è l’arma del delitto?
+        <label for="inputQ1" class="block text-base sm:text-lg font-bold text-textPrimary leading-snug">
+          Cosa teneva il banco silenzioso per undici anni — il «notaio dell’invisibilità» con la punta usurata?
         </label>
-        <p class="text-sm text-textSecondary mt-1">
-          Non lascia ruggine sul marmo, ma ha fatto saltare il soffitto di vetro.
+        <p class="text-sm text-textSecondary mt-1.5">
+          Righe gialle e rosa pallido. Sempre gli altri al centro, mai se stessa.
         </p>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-2.5">
         <input id="inputQ1" type="text" autocomplete="off" placeholder="Scrivi la tua risposta..."
-          onkeydown="if(event.key==='Enter') submitQuestion(1)"
-          class="touch-target flex-grow px-4 py-3 rounded-xl bg-noirBg border-2 border-brass/40 text-textPrimary text-base placeholder:text-textSecondary/55 focus:border-brass">
+          onkeydown="if(event.key===’Enter’) submitQuestion(1)"
+          class="touch-target flex-grow px-4 py-3 rounded-xl bg-noirBg border-2 border-brass/40 text-textPrimary text-base placeholder:text-textSecondary/50 focus:border-brass outline-none">
         <button type="button" id="btnQ1" onclick="submitQuestion(1)"
-          class="touch-target px-6 py-3 rounded-xl bg-brass hover:bg-brassHover text-noirBg font-bold text-sm uppercase tracking-wider transition">
+          class="touch-target px-6 py-3 rounded-xl bg-brass hover:bg-brassHover text-noirBg font-bold text-sm uppercase tracking-wider transition shrink-0">
           Verifica
         </button>
       </div>
 
-      <p id="fbQ1" aria-live="polite" class="hidden text-base font-medium"></p>
+      <p id="fbQ1" aria-live="polite" class="hidden text-sm font-medium"></p>
 
-      <!-- Rivelazione Primo Regalo Fisico -->
-      <div id="rewardQ1" aria-live="polite" class="hidden p-4 sm:p-5 rounded-xl bg-noirBg border-2 border-brass space-y-1.5">
+      <!-- Rivelazione Primo Lascito -->
+      <div id="rewardQ1" aria-live="polite" class="hidden p-4 sm:p-5 rounded-xl bg-noirBg border-2 border-brass glow-pulse space-y-2">
         <span class="block text-xs font-bold uppercase tracking-widest text-brass">
-          Primo Regalo Sbloccato
+          ✦ Primo Lascito Sbloccato
         </span>
-        <p id="gift1TextDisplay" class="text-base sm:text-lg font-semibold text-textPrimary leading-relaxed"></p>
+        <p id="gift1TextDisplay" class="font-story text-base sm:text-lg text-textPrimary leading-relaxed italic"></p>
       </div>
 
-      <!-- Aiuto con Penitenza Giocosa -->
+      <!-- Aiuto con Penitenza -->
       <div class="pt-2 border-t border-brass/20">
         <button type="button" id="helpBtnQ1" onclick="askHelp(1)"
-          class="touch-target text-sm font-semibold text-brass hover:text-brassHover underline underline-offset-4">
-          Chiedi un aiuto al banco (richiede pegno giocoso)
+          class="touch-target text-sm font-semibold text-brass/70 hover:text-brass underline underline-offset-4 transition">
+          Chiedi un aiuto al banco (richiede pegno)
         </button>
         <div id="penanceQ1" class="hidden mt-3 p-4 rounded-xl bg-crimson/20 border border-crimsonLight/50 space-y-3">
           <p class="text-xs font-bold uppercase tracking-wider text-crimsonLight">Pegno d’Albergo</p>
-          <p class="text-base text-textPrimary">
-            Suona la campanella d’ottone nella barra in basso tre volte e confessa ad alta voce un piccolo peccato di questo Natale.
+          <p class="text-sm text-textPrimary">
+            Suona la campanella tre volte e confessa ad alta voce un piccolo peccato di questo Natale.
           </p>
           <button type="button" onclick="confirmPenance(1)"
             class="touch-target px-4 py-2.5 rounded-lg bg-crimson text-textPrimary font-bold text-xs uppercase tracking-wider border border-brass/60">
@@ -691,60 +751,61 @@
           </button>
         </div>
         <div id="hintQ1" class="hidden mt-3 p-4 rounded-xl bg-noirElevated border border-brass/40">
-          <p class="text-base text-textPrimary">
-            <strong>Indizio:</strong> È il secondo cilindro posato sul banco, accanto all’evidenziatore: pesa di più ed è un pigmento scuro.
+          <p class="text-sm text-textPrimary">
+            <strong>Indizio:</strong> È il primo oggetto sul banco — quello che «segna il bordo del mondo perché non si sporchi». Punta smussata, undici anni di righe colorate.
           </p>
         </div>
       </div>
     </article>
 
     <!-- =================================================================== -->
-    <!-- DOMANDA 2 — SOLO OSSERVAZIONE (NESSUN REGALO)                       -->
+    <!-- DOMANDA 2 — SECONDO LASCITO: rossetto vero                          -->
     <!-- =================================================================== -->
-    <article id="cardQ2" class="p-5 sm:p-6 rounded-2xl bg-noirSurface border border-textSecondary/25 space-y-4">
+    <article id="cardQ2" class="fade-in-up p-5 sm:p-6 rounded-2xl bg-noirSurface border border-brass/45 space-y-4" style="animation-delay:0.12s; opacity:0;">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-noirElevated text-textSecondary border border-textSecondary/30">
-          Solo deduzione • Nessun regalo
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-brass/15 border border-brass/60 text-brass">
+          2° Lascito · L’arma elegante
         </span>
-        <span id="statusQ2" class="text-xs font-semibold text-textSecondary">Da verificare</span>
+        <span id="statusQ2" class="text-xs font-semibold text-textSecondary">Da sbloccare</span>
       </div>
 
       <div>
-        <label for="inputQ2" class="block text-lg sm:text-xl font-bold text-textPrimary">
-          2. Cos’è l’altro elemento sul banco che le fa da nemesi?
+        <label for="inputQ2" class="block text-base sm:text-lg font-bold text-textPrimary leading-snug">
+          E il secondo cilindro — quello che non ha lasciato ruggine sul marmo ma ha fatto saltare il soffitto di vetro?
         </label>
-        <p class="text-sm text-textSecondary mt-1">
-          Il notaio dell’invisibilità con la punta consumata in diagonale.
+        <p class="text-sm text-textSecondary mt-1.5">
+          Ha il colore di una decisione presa. Era coricato sul banco come un bossolo già sparato.
         </p>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-2.5">
         <input id="inputQ2" type="text" autocomplete="off" placeholder="Scrivi la tua risposta..."
-          onkeydown="if(event.key==='Enter') submitQuestion(2)"
-          class="touch-target flex-grow px-4 py-3 rounded-xl bg-noirBg border-2 border-textSecondary/35 text-textPrimary text-base placeholder:text-textSecondary/55 focus:border-brass">
+          onkeydown="if(event.key===’Enter’) submitQuestion(2)"
+          class="touch-target flex-grow px-4 py-3 rounded-xl bg-noirBg border-2 border-brass/40 text-textPrimary text-base placeholder:text-textSecondary/50 focus:border-brass outline-none">
         <button type="button" id="btnQ2" onclick="submitQuestion(2)"
-          class="touch-target px-6 py-3 rounded-xl bg-noirElevated hover:bg-noirElevated/80 border border-brass/50 text-brass font-bold text-sm uppercase tracking-wider transition">
+          class="touch-target px-6 py-3 rounded-xl bg-brass hover:bg-brassHover text-noirBg font-bold text-sm uppercase tracking-wider transition shrink-0">
           Verifica
         </button>
       </div>
 
-      <p id="fbQ2" aria-live="polite" class="hidden text-base font-medium"></p>
+      <p id="fbQ2" aria-live="polite" class="hidden text-sm font-medium"></p>
 
-      <div id="rewardQ2" aria-live="polite" class="hidden p-4 rounded-xl bg-noirElevated border border-sage/60">
-        <p class="text-xs font-bold uppercase tracking-wider text-sage mb-1">Nota d’Archivio Confermata</p>
-        <p class="text-base text-textPrimary">
-          Esatto: l’evidenziatore. Segna il bordo delle righe altrui perché il mondo resti ordinato, mentre l’altro cilindro lo sfonda da dentro.
-        </p>
+      <!-- Rivelazione Secondo Lascito -->
+      <div id="rewardQ2" aria-live="polite" class="hidden p-4 sm:p-5 rounded-xl bg-noirBg border-2 border-brass glow-pulse space-y-2">
+        <span class="block text-xs font-bold uppercase tracking-widest text-brass">
+          ✦ Secondo Lascito Sbloccato
+        </span>
+        <p id="gift2TextDisplay" class="font-story text-base sm:text-lg text-textPrimary leading-relaxed italic"></p>
       </div>
 
-      <div class="pt-2 border-t border-textSecondary/15">
+      <div class="pt-2 border-t border-brass/20">
         <button type="button" id="helpBtnQ2" onclick="askHelp(2)"
-          class="touch-target text-sm font-semibold text-textSecondary hover:text-brass underline underline-offset-4">
-          Chiedi un aiuto (richiede pegno giocoso)
+          class="touch-target text-sm font-semibold text-brass/70 hover:text-brass underline underline-offset-4 transition">
+          Chiedi un aiuto al banco (richiede pegno)
         </button>
         <div id="penanceQ2" class="hidden mt-3 p-4 rounded-xl bg-crimson/20 border border-crimsonLight/50 space-y-3">
           <p class="text-xs font-bold uppercase tracking-wider text-crimsonLight">Pegno d’Albergo</p>
-          <p class="text-base text-textPrimary">
+          <p class="text-sm text-textPrimary">
             Fai un inchino impeccabile da receptionist davanti a chi è nella stanza con te.
           </p>
           <button type="button" onclick="confirmPenance(2)"
@@ -752,62 +813,62 @@
             ✓ Pegno eseguito — Mostra indizio
           </button>
         </div>
-        <div id="hintQ2" class="hidden mt-3 p-4 rounded-xl bg-noirElevated border border-textSecondary/30">
-          <p class="text-base text-textPrimary">
-            <strong>Indizio:</strong> È l’oggetto d’ufficio usato per undici anni per sottolineare in giallo o rosa pallido i meriti degli altri.
+        <div id="hintQ2" class="hidden mt-3 p-4 rounded-xl bg-noirElevated border border-brass/40">
+          <p class="text-sm text-textPrimary">
+            <strong>Indizio:</strong> È un pigmento, non una pallottola. Ha il peso di chi ha già deciso: accanto all’evidenziatore, coricato come un bossolo appena espulso.
           </p>
         </div>
       </div>
     </article>
 
     <!-- =================================================================== -->
-    <!-- DOMANDA 3 — CON REGALO FISICO (SECONDO LASCITO)                     -->
+    <!-- DOMANDA 3 — TERZO LASCITO: accademia Criminova                      -->
     <!-- =================================================================== -->
-    <article id="cardQ3" class="p-5 sm:p-6 rounded-2xl bg-noirSurface border border-brass/45 space-y-4">
+    <article id="cardQ3" class="fade-in-up p-5 sm:p-6 rounded-2xl bg-noirSurface border border-brass/45 space-y-4" style="animation-delay:0.19s; opacity:0;">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-brass text-noirBg">
-          <span aria-hidden="true">🎁</span> Premio fisico associato • 2° Regalo
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-brass/15 border border-brass/60 text-brass">
+          3° Lascito · Il codice della bacheca
         </span>
         <span id="statusQ3" class="text-xs font-semibold text-textSecondary">Da sbloccare</span>
       </div>
 
       <div>
-        <label for="inputQ3" class="block text-lg sm:text-xl font-bold text-textPrimary">
-          3. Quali sono i due numeri delle chiavi scambiate sulla bacheca?
+        <label for="inputQ3" class="block text-base sm:text-lg font-bold text-textPrimary leading-snug">
+          Quali sono i numeri delle due chiavi che si sono scambiate il posto da sole sulla bacheca?
         </label>
-        <p class="text-sm text-textSecondary mt-1">
-          Si sono scambiate il posto da sole mentre il disco girava sul vuoto.
+        <p class="text-sm text-textSecondary mt-1.5">
+          Mentre il disco girava sul vuoto. Chi conosce entrambi i numeri conosce il codice giusto.
         </p>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-2.5">
-        <input id="inputQ3" type="text" autocomplete="off" placeholder="Es. 12 e 24..."
-          onkeydown="if(event.key==='Enter') submitQuestion(3)"
-          class="touch-target flex-grow px-4 py-3 rounded-xl bg-noirBg border-2 border-brass/40 text-textPrimary text-base placeholder:text-textSecondary/55 focus:border-brass">
+        <input id="inputQ3" type="text" autocomplete="off" placeholder="Es. 3 e 12..."
+          onkeydown="if(event.key===’Enter’) submitQuestion(3)"
+          class="touch-target flex-grow px-4 py-3 rounded-xl bg-noirBg border-2 border-brass/40 text-textPrimary text-base placeholder:text-textSecondary/50 focus:border-brass outline-none">
         <button type="button" id="btnQ3" onclick="submitQuestion(3)"
-          class="touch-target px-6 py-3 rounded-xl bg-brass hover:bg-brassHover text-noirBg font-bold text-sm uppercase tracking-wider transition">
+          class="touch-target px-6 py-3 rounded-xl bg-brass hover:bg-brassHover text-noirBg font-bold text-sm uppercase tracking-wider transition shrink-0">
           Verifica
         </button>
       </div>
 
-      <p id="fbQ3" aria-live="polite" class="hidden text-base font-medium"></p>
+      <p id="fbQ3" aria-live="polite" class="hidden text-sm font-medium"></p>
 
-      <!-- Rivelazione Secondo Regalo Fisico -->
-      <div id="rewardQ3" aria-live="polite" class="hidden p-4 sm:p-5 rounded-xl bg-noirBg border-2 border-brass space-y-1.5">
+      <!-- Rivelazione Terzo Lascito -->
+      <div id="rewardQ3" aria-live="polite" class="hidden p-4 sm:p-5 rounded-xl bg-noirBg border-2 border-brass glow-pulse space-y-2">
         <span class="block text-xs font-bold uppercase tracking-widest text-brass">
-          Secondo Regalo Sbloccato
+          ✦ Terzo Lascito Sbloccato
         </span>
-        <p id="gift2TextDisplay" class="text-base sm:text-lg font-semibold text-textPrimary leading-relaxed"></p>
+        <p id="gift3TextDisplay" class="font-story text-base sm:text-lg text-textPrimary leading-relaxed italic"></p>
       </div>
 
       <div class="pt-2 border-t border-brass/20">
         <button type="button" id="helpBtnQ3" onclick="askHelp(3)"
-          class="touch-target text-sm font-semibold text-brass hover:text-brassHover underline underline-offset-4">
-          Chiedi un aiuto al banco (richiede pegno giocoso)
+          class="touch-target text-sm font-semibold text-brass/70 hover:text-brass underline underline-offset-4 transition">
+          Chiedi un aiuto al banco (richiede pegno)
         </button>
         <div id="penanceQ3" class="hidden mt-3 p-4 rounded-xl bg-crimson/20 border border-crimsonLight/50 space-y-3">
           <p class="text-xs font-bold uppercase tracking-wider text-crimsonLight">Pegno d’Albergo</p>
-          <p class="text-base text-textPrimary">
+          <p class="text-sm text-textPrimary">
             Brinda alzando il bicchiere verso lo specchio più vicino e di’: «Adesso la reception la tengo io.»
           </p>
           <button type="button" onclick="confirmPenance(3)"
@@ -816,60 +877,60 @@
           </button>
         </div>
         <div id="hintQ3" class="hidden mt-3 p-4 rounded-xl bg-noirElevated border border-brass/40">
-          <p class="text-base text-textPrimary">
-            <strong>Indizio:</strong> Guarda la quarta pagina del racconto: uno è un numero dispari sotto il 10, l’altro è sotto il 20.
+          <p class="text-sm text-textPrimary">
+            <strong>Indizio:</strong> Guarda la quarta scena: uno è un numero dispari sotto il 10, l’altro è sotto il 20.
           </p>
         </div>
       </div>
     </article>
 
     <!-- =================================================================== -->
-    <!-- DOMANDA 4 — SOLO OSSERVAZIONE (NESSUN REGALO)                       -->
+    <!-- DOMANDA 4 — SOLO DEDUZIONE (NESSUN LASCITO)                         -->
     <!-- =================================================================== -->
-    <article id="cardQ4" class="p-5 sm:p-6 rounded-2xl bg-noirSurface border border-textSecondary/25 space-y-4">
+    <article id="cardQ4" class="fade-in-up p-5 sm:p-6 rounded-2xl bg-noirSurface border border-textSecondary/25 space-y-4" style="animation-delay:0.26s; opacity:0;">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-noirElevated text-textSecondary border border-textSecondary/30">
-          Solo deduzione • Nessun regalo
+          Deduzione pura · Nessun lascito
         </span>
         <span id="statusQ4" class="text-xs font-semibold text-textSecondary">Da verificare</span>
       </div>
 
       <div>
-        <label for="inputQ4" class="block text-lg sm:text-xl font-bold text-textPrimary">
-          4. Chi è la vittima invisibile di questa notte senza cadavere?
+        <label for="inputQ4" class="block text-base sm:text-lg font-bold text-textPrimary leading-snug">
+          Chi è la vittima invisibile di questa notte senza cadavere?
         </label>
-        <p class="text-sm text-textSecondary mt-1">
+        <p class="text-sm text-textSecondary mt-1.5">
           «È un delitto se muore solo chi ti teneva in piedi?»
         </p>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-2.5">
         <input id="inputQ4" type="text" autocomplete="off" placeholder="Scrivi la tua deduzione..."
-          onkeydown="if(event.key==='Enter') submitQuestion(4)"
-          class="touch-target flex-grow px-4 py-3 rounded-xl bg-noirBg border-2 border-textSecondary/35 text-textPrimary text-base placeholder:text-textSecondary/55 focus:border-brass">
+          onkeydown="if(event.key===’Enter’) submitQuestion(4)"
+          class="touch-target flex-grow px-4 py-3 rounded-xl bg-noirBg border-2 border-textSecondary/35 text-textPrimary text-base placeholder:text-textSecondary/50 focus:border-brass outline-none">
         <button type="button" id="btnQ4" onclick="submitQuestion(4)"
-          class="touch-target px-6 py-3 rounded-xl bg-noirElevated hover:bg-noirElevated/80 border border-brass/50 text-brass font-bold text-sm uppercase tracking-wider transition">
+          class="touch-target px-6 py-3 rounded-xl bg-noirElevated hover:bg-noirElevated/80 border border-brass/50 text-brass font-bold text-sm uppercase tracking-wider transition shrink-0">
           Verifica
         </button>
       </div>
 
-      <p id="fbQ4" aria-live="polite" class="hidden text-base font-medium"></p>
+      <p id="fbQ4" aria-live="polite" class="hidden text-sm font-medium"></p>
 
       <div id="rewardQ4" aria-live="polite" class="hidden p-4 rounded-xl bg-noirElevated border border-sage/60">
         <p class="text-xs font-bold uppercase tracking-wider text-sage mb-1">Nota d’Archivio Confermata</p>
-        <p class="text-base text-textPrimary">
-          Esatto: la sua vecchia versione obbediente, la comparsa che per undici anni ha fatto la guardia ai pacchi degli altri.
+        <p class="text-sm text-textPrimary">
+          Esatto. La sua vecchia versione obbediente: la comparsa che per undici anni ha fatto la guardia ai pacchi degli altri, in silenzio, dietro il banco.
         </p>
       </div>
 
       <div class="pt-2 border-t border-textSecondary/15">
         <button type="button" id="helpBtnQ4" onclick="askHelp(4)"
-          class="touch-target text-sm font-semibold text-textSecondary hover:text-brass underline underline-offset-4">
-          Chiedi un aiuto (richiede pegno giocoso)
+          class="touch-target text-sm font-semibold text-textSecondary hover:text-brass underline underline-offset-4 transition">
+          Chiedi un aiuto (richiede pegno)
         </button>
         <div id="penanceQ4" class="hidden mt-3 p-4 rounded-xl bg-crimson/20 border border-crimsonLight/50 space-y-3">
           <p class="text-xs font-bold uppercase tracking-wider text-crimsonLight">Pegno d’Albergo</p>
-          <p class="text-base text-textPrimary">
+          <p class="text-sm text-textPrimary">
             Racconta in dieci secondi qual è il regalo più assurdo che hai mai ricevuto a Natale.
           </p>
           <button type="button" onclick="confirmPenance(4)"
@@ -878,7 +939,7 @@
           </button>
         </div>
         <div id="hintQ4" class="hidden mt-3 p-4 rounded-xl bg-noirElevated border border-textSecondary/30">
-          <p class="text-base text-textPrimary">
+          <p class="text-sm text-textPrimary">
             <strong>Indizio:</strong> Non c’è nessun ospite ucciso: a uscire di scena è «l’altra», la sua vecchia sé che la teneva in piedi dietro il banco.
           </p>
         </div>
@@ -886,23 +947,23 @@
     </article>
 
     <!-- =================================================================== -->
-    <!-- DOMANDA 5 — REGALO NASCOSTO DEL 26 DICEMBRE (DOPPIOFONDO)           -->
+    <!-- DOMANDA 5 — LASCITO SEGRETO DEL 26 DICEMBRE (DOPPIOFONDO: terme)   -->
     <!-- =================================================================== -->
-    <article id="cardQ5" class="p-5 sm:p-6 rounded-2xl bg-noirSurface border-2 border-crimsonLight/50 space-y-4">
+    <article id="cardQ5" class="fade-in-up shimmer-ring rounded-2xl bg-noirSurface p-5 sm:p-6 space-y-4" style="animation-delay:0.33s; opacity:0;">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-crimson text-textPrimary border border-brass/60">
-          <span aria-hidden="true">🗝️</span> Regalo Nascosto • 26 Dicembre
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-crimson/80 text-textPrimary border border-brass/60">
+          🗝 Doppiofondo · 26 Dicembre
         </span>
         <span id="statusQ5" class="text-xs font-semibold text-crimsonLight">Sigillo attivo</span>
       </div>
 
       <!-- Stato Bloccato prima del 26 Dicembre -->
       <div id="q5LockedView" class="py-3 space-y-2.5">
-        <h3 class="text-lg sm:text-xl font-bold text-textPrimary">
-          5. L’ultima regola del mestiere (Chiusa fino al 26 Dicembre)
+        <h3 class="font-story text-lg sm:text-xl text-textPrimary">
+          5. Il doppiofondo della busta
         </h3>
-        <p class="text-base text-textSecondary leading-relaxed">
-          «I veri colpi—e i veri regali—non si lasciano mai in bella vista sotto l’albero. Torna qui domani, <strong class="text-textPrimary">26 dicembre</strong>: l’ultima domanda svelerà il nascondiglio finale.»
+        <p class="text-sm text-textSecondary leading-relaxed">
+          «I veri colpi — e i veri regali — non si lasciano mai in bella vista sotto l’albero. Torna qui domani, <strong class="text-textPrimary">26 dicembre</strong>: l’ultima domanda apre il doppiofondo.»
         </p>
         <p id="dateStatusLabel" class="text-xs font-semibold text-brass pt-1"></p>
       </div>
@@ -910,35 +971,42 @@
       <!-- Stato Sbloccato dal 26 Dicembre -->
       <div id="q5UnlockedView" class="hidden space-y-4">
         <div>
-          <label for="inputQ5" class="block text-lg sm:text-xl font-bold text-textPrimary">
-            5. Cosa nasconde la tasca della divisa che pesa come una carta truccata?
+          <label for="inputQ5" class="block text-base sm:text-lg font-bold text-textPrimary leading-snug">
+            Cosa contiene la busta senza mittente nella tasca della divisa — quella che pesa come una carta truccata?
           </label>
-          <p class="text-sm text-textSecondary mt-1">
-            L’oggetto che apre la porta all’Accademia e chiude il caso zero.
+          <p class="text-sm text-textSecondary mt-1.5">
+            Non è un’accusa. È ciò che chiude il caso.
           </p>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <input id="inputQ5" type="text" autocomplete="off" placeholder="Scrivi cos'ha in tasca..."
-            onkeydown="if(event.key==='Enter') submitQuestion(5)"
-            class="touch-target flex-grow px-4 py-3 rounded-xl bg-noirBg border-2 border-brass/50 text-textPrimary text-base placeholder:text-textSecondary/55 focus:border-brass">
+          <input id="inputQ5" type="text" autocomplete="off" placeholder="Scrivi cos’ha in tasca..."
+            onkeydown="if(event.key===’Enter’) submitQuestion(5)"
+            class="touch-target flex-grow px-4 py-3 rounded-xl bg-noirBg border-2 border-brass/50 text-textPrimary text-base placeholder:text-textSecondary/50 focus:border-brass outline-none">
           <button type="button" id="btnQ5" onclick="submitQuestion(5)"
-            class="touch-target px-6 py-3 rounded-xl bg-crimson hover:bg-crimson/90 text-textPrimary font-bold text-sm uppercase tracking-wider border border-brass transition">
-            Rivela Nascondiglio
+            class="touch-target px-6 py-3 rounded-xl bg-crimson hover:bg-crimson/90 text-textPrimary font-bold text-sm uppercase tracking-wider border border-brass transition shrink-0">
+            Apri il doppiofondo
           </button>
         </div>
 
-        <p id="fbQ5" aria-live="polite" class="hidden text-base font-medium"></p>
+        <p id="fbQ5" aria-live="polite" class="hidden text-sm font-medium"></p>
 
-        <!-- Rivelazione Regalo Nascosto 26 Dicembre -->
-        <div id="rewardQ5" aria-live="polite" class="hidden p-5 rounded-xl bg-noirBg border-2 border-brass space-y-2 shadow-xl">
-          <span class="block text-xs font-bold uppercase tracking-widest text-brass">
-            Doppiofondo Aperto • Regalo Nascosto
+        <!-- Rivelazione Doppiofondo -->
+        <div id="rewardQ5" aria-live="polite" class="hidden p-5 rounded-xl bg-noirBg border-2 border-crimsonLight glow-pulse space-y-2 shadow-xl">
+          <span class="block text-xs font-bold uppercase tracking-widest text-crimsonLight">
+            ✦ Doppiofondo Aperto · Lascito Segreto
           </span>
-          <p id="secretGiftDisplay" class="text-lg sm:text-xl font-semibold text-textPrimary leading-relaxed"></p>
+          <p id="secretGiftDisplay" class="font-story text-base sm:text-xl text-textPrimary leading-relaxed italic"></p>
         </div>
       </div>
     </article>
+
+    <!-- Schermata di completamento (tutti e 5 risolti) -->
+    <div id="completionBanner" class="hidden p-6 rounded-2xl border-2 border-brass bg-gradient-to-b from-noirElevated to-noirBg text-center space-y-3 shadow-2xl">
+      <p class="text-xs font-bold uppercase tracking-widest text-brass">Fascicolo chiuso</p>
+      <p class="font-story text-2xl text-textPrimary">Il caso zero è risolto.</p>
+      <p class="text-sm text-textSecondary leading-relaxed">Tutti i lasciti sono stati consegnati. Buon Natale, signorina.</p>
+    </div>
 
   </main>
 
@@ -1043,28 +1111,35 @@
         </button>
       </div>
 
-      <!-- Personalizzazione Regali Fisici -->
+      <!-- Personalizzazione Lasciti -->
       <div class="space-y-3">
         <div>
           <label for="dirGift1" class="block text-xs font-bold uppercase tracking-wider text-brass mb-1">
-            Testo 1° Regalo Fisico (Domanda 1 — Arma del delitto)
+            1° Lascito (Dom. 1 — evidenziatore)
           </label>
           <textarea id="dirGift1" rows="2"
-            class="w-full p-3 rounded-xl bg-noirBg border border-brass/45 text-textPrimary text-sm focus:border-brass"></textarea>
+            class="w-full p-3 rounded-xl bg-noirBg border border-brass/45 text-textPrimary text-sm focus:border-brass outline-none"></textarea>
         </div>
         <div>
           <label for="dirGift2" class="block text-xs font-bold uppercase tracking-wider text-brass mb-1">
-            Testo 2° Regalo Fisico (Domanda 3 — Chiavi 7 e 19)
+            2° Lascito (Dom. 2 — rossetto)
           </label>
           <textarea id="dirGift2" rows="2"
-            class="w-full p-3 rounded-xl bg-noirBg border border-brass/45 text-textPrimary text-sm focus:border-brass"></textarea>
+            class="w-full p-3 rounded-xl bg-noirBg border border-brass/45 text-textPrimary text-sm focus:border-brass outline-none"></textarea>
+        </div>
+        <div>
+          <label for="dirGift3" class="block text-xs font-bold uppercase tracking-wider text-brass mb-1">
+            3° Lascito (Dom. 3 — accademia)
+          </label>
+          <textarea id="dirGift3" rows="2"
+            class="w-full p-3 rounded-xl bg-noirBg border border-brass/45 text-textPrimary text-sm focus:border-brass outline-none"></textarea>
         </div>
         <div>
           <label for="dirSecretGift" class="block text-xs font-bold uppercase tracking-wider text-brass mb-1">
-            Nascondiglio Regalo Finale (Domanda 5 — 26 Dicembre)
+            Doppiofondo (Dom. 5 — 26 Dic.)
           </label>
           <textarea id="dirSecretGift" rows="2"
-            class="w-full p-3 rounded-xl bg-noirBg border border-brass/45 text-textPrimary text-sm focus:border-brass"></textarea>
+            class="w-full p-3 rounded-xl bg-noirBg border border-brass/45 text-textPrimary text-sm focus:border-brass outline-none"></textarea>
         </div>
       </div>
 
@@ -1091,15 +1166,16 @@
     const STORAGE_KEY = 'una_storia_natale_ny_v3';
 
     const defaultState = {
-      activeView: 'landing', // 'landing' | 'reader' | 'questions'
+      activeView: ‘landing’, // ‘landing’ | ‘reader’ | ‘questions’
       slideIndex: 0,
       solved: { 1: false, 2: false, 3: false, 4: false, 5: false },
       penanceShown: { 1: false, 2: false, 3: false, 4: false },
       hintShown: { 1: false, 2: false, 3: false, 4: false },
       simulateDec26: false,
-      gift1Text: "Apri la prima busta accanto all’albero a sinistra: è il tuo primo regalo di Natale.",
-      gift2Text: "Chiedi al tuo complice il pacchetto numerato 7/19: il secondo regalo è tuo.",
-      secretGiftText: "Cerca nella tasca interna del cappotto all’ingresso (o nel cassetto più alto): il regalo nascosto ti aspetta lì."
+      gift1Text: "Ha la forma di ciò che conosci, l’anima di ciò che non hai ancora osato. Il primo lascito segna il bordo — stavolta il tuo.",
+      gift2Text: "Il vero pigmento è qui. Quello che non chiede permesso e non lascia dubbi. Il secondo lascito è già nella busta.",
+      gift3Text: "Chi conosce il sette e il diciannove ha trovato il codice giusto. Il tuo nome è già sul registro: un’accademia dei casi irrisolti aspetta la sua nuova detective.",
+      secretGiftText: "Dentro la busta non c’era un’accusa. C’era una notte fuori scena: acqua calda, vapore, silenzio totale. Il caso è chiuso — signorina, si accomodi."
     };
 
     let state = loadState();
@@ -1112,9 +1188,9 @@
         return {
           ...defaultState,
           ...parsed,
-          solved: { ...defaultState.solved, ...(parsed.solved || {}) },
-          penanceShown: { ...defaultState.penanceShown, ...(parsed.penanceShown || {}) },
-          hintShown: { ...defaultState.hintShown, ...(parsed.hintShown || {}) }
+          solved:        { ...defaultState.solved,        ...(parsed.solved        || {}) },
+          penanceShown:  { ...defaultState.penanceShown,  ...(parsed.penanceShown  || {}) },
+          hintShown:     { ...defaultState.hintShown,     ...(parsed.hintShown     || {}) }
         };
       } catch (e) {
         return JSON.parse(JSON.stringify(defaultState));
@@ -1620,24 +1696,24 @@
 
     const questionRules = {
       1: {
-        keywords: ['rossetto', 'cilindro', 'secondo', 'rosa', 'sangue', 'pigmento', 'trucco', 'labbra', 'bossolo'],
-        wrongMsg: "«Non ancora. Guarda bene accanto all’evidenziatore: è il secondo cilindro, pesa di più ed è color rosa sangue...»"
+        keywords: [‘evidenziatore’, ‘pennarello’, ‘marker’, ‘fluorescente’, ‘giallo’, ‘highlighter’, ‘notaio’, ‘punta’, ‘sottolineatore’],
+        wrongMsg: "«Non ancora. Il primo cilindro sul banco — quello con la punta smussata e undici anni di righe colorate. Chi è il notaio dell’invisibilità?»"
       },
       2: {
-        keywords: ['evidenziatore', 'primo', 'cilindro', 'pennarello', 'giallo', 'rosa pallido', 'notaio'],
-        wrongMsg: "«Acqua. Rileggi la seconda scena: ha la punta smussata in diagonale e segna le righe degli altri...»"
+        keywords: [‘rossetto’, ‘labbra’, ‘trucco’, ‘pigmento’, ‘bossolo’, ‘secondo cilindro’, ‘cosmetico’, ‘rouge’, ‘lipstick’, ‘rosso’],
+        wrongMsg: "«Acqua. Il secondo cilindro — quello coricato come un bossolo sparato. Ha fatto saltare il soffitto di vetro senza lasciare ruggine sul marmo.»"
       },
       3: {
-        checkCustom: (val) => (val.includes('7') || val.includes('sette')) && (val.includes('19') || val.includes('diciannove')),
-        wrongMsg: "«Controlla meglio la quarta scena: servono entrambi i numeri delle due chiavi scambiate sulla bacheca.»"
+        checkCustom: (val) => (val.includes(‘7’) || val.includes(‘sette’)) && (val.includes(‘19’) || val.includes(‘diciannove’)),
+        wrongMsg: "«Controlla la quarta scena: servono entrambi i numeri dei portachiavi oscillanti sulla bacheca.»"
       },
       4: {
-        keywords: ['altra', 'se', 'stessa', 'vecchia', 'receptionist', 'comparsa', 'riflesso', 'specchio', 'nessuno', 'propria', 'guardia'],
+        keywords: [‘altra’, ‘se stessa’, ‘stessa’, ‘vecchia’, ‘receptionist’, ‘comparsa’, ‘riflesso’, ‘specchio’, ‘propria’, ‘guardia’, ‘lei stessa’, ‘se’],
         wrongMsg: "«Pensa al delitto senza cadavere: chi teneva in piedi la Signorina dietro il banco per undici anni?»"
       },
       5: {
-        keywords: ['busta', 'invito', 'lettera', 'accademia', 'carta', 'mittente'],
-        wrongMsg: "«Rileggi l’ultima scena: cosa pesa nella tasca della divisa come una carta truccata?»"
+        keywords: [‘busta’, ‘invito’, ‘lettera’, ‘biglietto’, ‘carta’, ‘nota’, ‘messaggio’, ‘mittente’, ‘documento’],
+        wrongMsg: "«Rileggi l’ultima scena: cosa pesa nella tasca della divisa come una carta truccata nel mazzo di un baro londinese?»"
       }
     };
 
@@ -1694,9 +1770,19 @@
 
     function renderQuestionsUI() {
       // Popola testi personalizzabili dei regali
-      document.getElementById('gift1TextDisplay').textContent = state.gift1Text;
-      document.getElementById('gift2TextDisplay').textContent = state.gift2Text;
-      document.getElementById('secretGiftDisplay').textContent = state.secretGiftText;
+      const g1 = document.getElementById('gift1TextDisplay');
+      const g2 = document.getElementById('gift2TextDisplay');
+      const g3 = document.getElementById('gift3TextDisplay');
+      const sg = document.getElementById('secretGiftDisplay');
+      if (g1) g1.textContent = state.gift1Text;
+      if (g2) g2.textContent = state.gift2Text;
+      if (g3) g3.textContent = state.gift3Text;
+      if (sg) sg.textContent = state.secretGiftText;
+
+      // Conta domande risolte per progress bar
+      const solvedCount = [1,2,3,4,5].filter(n => state.solved[n]).length;
+      const progressEl = document.getElementById('questionProgress');
+      if (progressEl) progressEl.style.width = `${(solvedCount / 5) * 100}%`;
 
       // Stato Domande 1..4
       [1, 2, 3, 4].forEach(num => {
@@ -1706,26 +1792,30 @@
         const btnEl = document.getElementById(`btnQ${num}`);
         const rewardEl = document.getElementById(`rewardQ${num}`);
 
-        if (isSolved) {
+        if (isSolved && statusEl) {
           statusEl.textContent = 'Verificato ✓';
           statusEl.className = 'text-xs font-bold text-brass';
-          inputEl.disabled = true;
-          btnEl.disabled = true;
-          btnEl.classList.add('opacity-50', 'cursor-not-allowed');
-          rewardEl.classList.remove('hidden');
+          if (inputEl) inputEl.disabled = true;
+          if (btnEl) { btnEl.disabled = true; btnEl.classList.add('opacity-50', 'cursor-not-allowed'); }
+          if (rewardEl && rewardEl.classList.contains('hidden')) {
+            rewardEl.classList.remove('hidden');
+            rewardEl.classList.add('reveal-pop');
+          }
         }
 
         const helpBtn = document.getElementById(`helpBtnQ${num}`);
         const penBox = document.getElementById(`penanceQ${num}`);
         const hintBox = document.getElementById(`hintQ${num}`);
 
-        if (state.hintShown[num]) {
-          helpBtn.classList.add('hidden');
-          penBox.classList.add('hidden');
-          hintBox.classList.remove('hidden');
-        } else if (state.penanceShown[num]) {
-          helpBtn.classList.add('hidden');
-          penBox.classList.remove('hidden');
+        if (helpBtn && penBox && hintBox) {
+          if (state.hintShown[num]) {
+            helpBtn.classList.add('hidden');
+            penBox.classList.add('hidden');
+            hintBox.classList.remove('hidden');
+          } else if (state.penanceShown[num]) {
+            helpBtn.classList.add('hidden');
+            penBox.classList.remove('hidden');
+          }
         }
       });
 
@@ -1737,25 +1827,44 @@
       const dateLabel = document.getElementById('dateStatusLabel');
 
       const today = new Date();
-      dateLabel.textContent = `Data attuale sul registro: ${today.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+      if (dateLabel) dateLabel.textContent = `Registro al ${today.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}`;
 
       if (unlocked26) {
-        lockedView.classList.add('hidden');
-        unlockedView.classList.remove('hidden');
-        statusQ5.textContent = state.solved[5] ? 'Svelato ✓' : 'Aperto oggi';
-        statusQ5.className = 'text-xs font-bold text-brass';
+        if (lockedView) lockedView.classList.add('hidden');
+        if (unlockedView) unlockedView.classList.remove('hidden');
+        if (statusQ5) {
+          statusQ5.textContent = state.solved[5] ? 'Svelato ✓' : 'Aperto oggi';
+          statusQ5.className = 'text-xs font-bold text-brass';
+        }
 
         if (state.solved[5]) {
-          document.getElementById('inputQ5').disabled = true;
-          document.getElementById('btnQ5').disabled = true;
-          document.getElementById('btnQ5').classList.add('opacity-50', 'cursor-not-allowed');
-          document.getElementById('rewardQ5').classList.remove('hidden');
+          const inp5 = document.getElementById('inputQ5');
+          const btn5 = document.getElementById('btnQ5');
+          const rew5 = document.getElementById('rewardQ5');
+          if (inp5) inp5.disabled = true;
+          if (btn5) { btn5.disabled = true; btn5.classList.add('opacity-50', 'cursor-not-allowed'); }
+          if (rew5 && rew5.classList.contains('hidden')) {
+            rew5.classList.remove('hidden');
+            rew5.classList.add('reveal-pop');
+          }
         }
       } else {
-        lockedView.classList.remove('hidden');
-        unlockedView.classList.add('hidden');
-        statusQ5.textContent = 'Sigillo attivo';
-        statusQ5.className = 'text-xs font-semibold text-crimsonLight';
+        if (lockedView) lockedView.classList.remove('hidden');
+        if (unlockedView) unlockedView.classList.add('hidden');
+        if (statusQ5) {
+          statusQ5.textContent = 'Sigillo attivo';
+          statusQ5.className = 'text-xs font-semibold text-crimsonLight';
+        }
+      }
+
+      // Banner completamento
+      const banner = document.getElementById('completionBanner');
+      if (banner) {
+        const allDone = [1,2,3,4,5].every(n => state.solved[n]);
+        if (allDone && banner.classList.contains('hidden')) {
+          banner.classList.remove('hidden');
+          banner.classList.add('reveal-pop');
+        }
       }
     }
 
@@ -1768,6 +1877,7 @@
       if (hidden) {
         document.getElementById('dirGift1').value = state.gift1Text;
         document.getElementById('dirGift2').value = state.gift2Text;
+        document.getElementById('dirGift3').value = state.gift3Text;
         document.getElementById('dirSecretGift').value = state.secretGiftText;
         updateDirDec26Btn();
         modal.classList.remove('hidden');
@@ -1804,11 +1914,13 @@
     }
 
     function saveDirectorSettings() {
-      const g1 = document.getElementById('dirGift1').value.trim();
-      const g2 = document.getElementById('dirGift2').value.trim();
+      const g1  = document.getElementById('dirGift1').value.trim();
+      const g2  = document.getElementById('dirGift2').value.trim();
+      const g3  = document.getElementById('dirGift3').value.trim();
       const sec = document.getElementById('dirSecretGift').value.trim();
-      if (g1) state.gift1Text = g1;
-      if (g2) state.gift2Text = g2;
+      if (g1)  state.gift1Text = g1;
+      if (g2)  state.gift2Text = g2;
+      if (g3)  state.gift3Text = g3;
       if (sec) state.secretGiftText = sec;
       saveState();
       renderQuestionsUI();
