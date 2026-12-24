@@ -1,0 +1,32 @@
+name: Natale Salso — WhatsApp 00:15
+
+on:
+  schedule:
+    - cron: '15 23 24 12 *'   # 00:15 CET (UTC+1) del 25 dicembre
+  workflow_dispatch:
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Invia messaggio Salso a Viviana via CallMeBot
+        run: |
+          python3 << 'PYEOF'
+          import urllib.parse, urllib.request
+
+          API   = "1441223"
+          VIVI  = "393339847673"
+          URL   = "https://natale26.vercel.app/?salso"
+
+          MSG = f"""C'è una seconda busta — quella che vale davvero.
+Non si apre così. Il palazzo ha le sue regole 🏛️
+Rispondi bene e scopri cosa ti aspetta.
+Segui il filo: {URL}"""
+
+          url = f"https://api.callmebot.com/whatsapp.php?phone={VIVI}&text={urllib.parse.quote(MSG)}&apikey={API}"
+          try:
+              with urllib.request.urlopen(url, timeout=15) as r:
+                  print("✓ Salso → Viviana:", r.read().decode()[:80])
+          except Exception as e:
+              print("✗ Errore:", e)
+          PYEOF
