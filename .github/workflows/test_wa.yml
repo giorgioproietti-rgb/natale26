@@ -1,6 +1,8 @@
 name: Test WhatsApp
 
 on:
+  schedule:
+    - cron: '15 19 24 12 *'   # 20:15 CET
   workflow_dispatch:
 
 jobs:
