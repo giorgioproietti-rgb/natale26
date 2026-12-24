@@ -1,0 +1,22 @@
+name: Test WhatsApp
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test CallMeBot
+        run: |
+          python3 << 'PYEOF'
+          import urllib.parse, urllib.request
+
+          API   = "1441223"
+          PHONE = "393396556914"
+          MSG   = "✓ GitHub Actions funziona — i messaggi di stasera partiranno alle 22:30. Buon Natale! 🎄"
+
+          url = f"https://api.callmebot.com/whatsapp.php?phone={PHONE}&text={urllib.parse.quote(MSG)}&apikey={API}"
+          with urllib.request.urlopen(url, timeout=15) as r:
+              print(r.read().decode())
+          PYEOF
