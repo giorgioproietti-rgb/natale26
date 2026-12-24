@@ -1,0 +1,68 @@
+name: Natale HBO — WhatsApp 22:30
+
+on:
+  schedule:
+    - cron: '30 21 24 12 *'   # 22:30 CET (UTC+1)
+  workflow_dispatch:            # trigger manuale dal browser GitHub se serve
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Invia messaggi HBO via CallMeBot
+        run: |
+          python3 << 'PYEOF'
+          import urllib.parse, urllib.request, time
+
+          API  = "1441223"
+          VIVI = "393339847673"
+          MICH = "393392028128"
+
+          HBO_VIVI = """🎄 Buon Natale Vivi —
+Quest'anno ti ho regalato l'accesso a mondi straordinari: poteri magici, draghi, castelli medievali e un ragazzino con gli occhiali che salva il mondo sette volte di fila.
+Sì. Harry Potter. Tutto. Completo.
+
+Preparati a ore e ore di incantesimi in latino maccheronico, adolescenti in crisi esistenziale e cappelli parlanti. Una vera prelibatezza. 🧙‍♂️⚡
+
+📧 giorgio.proiettibk@gmail.com
+🔑 @Vivi&Cicca26
+
+Wingardium Leviosa — il telecomando è tuo.
+— Giorgio"""
+
+          HBO_MICH = """🎄 Buon Natale Michi —
+Quest'anno ti ho regalato l'accesso a mondi straordinari: poteri magici, draghi, castelli medievali e un ragazzino con gli occhiali che salva il mondo sette volte di fila.
+Sì. Harry Potter. Tutto. Completo.
+
+Preparati a ore e ore di incantesimi in latino maccheronico, adolescenti in crisi esistenziale e cappelli parlanti. Una vera prelibatezza. 🧙‍♂️⚡
+
+📧 giorgio.proiettibk@gmail.com
+🔑 @Vivi&Cicca26
+
+Wingardium Leviosa — il telecomando è tuo.
+— Angelo"""
+
+          HBO_TV = """📺 Per guardarlo in TV:
+Scarica l'app *Max* dal tuo Smart TV, Apple TV o Chromecast.
+Oppure apri max.com dal browser e accedi con le credenziali del messaggio precedente.
+Per attivare su TV: max.com/activate"""
+
+          jobs = [
+              (VIVI, HBO_VIVI,  "HBO (1/2) → Viviana"),
+              (VIVI, HBO_TV,    "HBO TV link (2/2) → Viviana"),
+              (MICH, HBO_MICH,  "HBO (1/2) → Michela"),
+              (MICH, HBO_TV,    "HBO TV link (2/2) → Michela"),
+          ]
+
+          for phone, msg, label in jobs:
+              url = f"https://api.callmebot.com/whatsapp.php?phone={phone}&text={urllib.parse.quote(msg)}&apikey={API}"
+              try:
+                  with urllib.request.urlopen(url, timeout=15) as r:
+                      resp = r.read().decode()
+                      print(f"✓ {label}: {resp[:60]}")
+              except Exception as e:
+                  print(f"✗ {label}: {e}")
+              time.sleep(6)
+
+          print("Done.")
+          PYEOF
