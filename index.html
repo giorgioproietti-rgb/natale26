@@ -986,13 +986,13 @@
       </div>
 
       <!-- ============================================================ -->
-      <!-- SLIDE 5: Doppiofondo 26 Dicembre — terme                     -->
+      <!-- SLIDE 5: Doppiofondo 24 Dicembre sera — terme                 -->
       <!-- ============================================================ -->
       <div id="qSlide5" class="hidden min-h-full flex flex-col justify-center px-6 py-10 max-w-xl mx-auto w-full space-y-8 relative">
         <span id="statusQ5" class="sr-only"></span>
 
         <div class="space-y-5">
-          <p class="mono-label text-[9px] text-crimsonLight/70 uppercase tracking-[0.3em]">Doppiofondo · 26 Dicembre</p>
+          <p class="mono-label text-[9px] text-crimsonLight/70 uppercase tracking-[0.3em]">Doppiofondo · 24 Dicembre · Sera</p>
 
           <!-- Vista bloccata -->
           <div id="q5LockedView" class="space-y-4">
@@ -1000,12 +1000,12 @@
               5. Il doppiofondo della busta
             </p>
             <p class="font-story text-sm italic text-textSecondary" style="opacity:0.70; line-height:1.75;">
-              «I veri colpi — e i veri regali — non si lasciano mai in bella vista sotto l'albero. Torna qui il <strong class="text-textPrimary not-italic">26 dicembre</strong>: l'ultima domanda apre il doppiofondo.»
+              «I veri colpi — e i veri regali — non si lasciano mai in bella vista sotto l'albero. Torna qui la <strong class="text-textPrimary not-italic">sera del 24 dicembre</strong>: l'ultima domanda apre il doppiofondo.»
             </p>
             <p id="dateStatusLabel" class="mono-label text-[9px] text-brass/50 pt-1"></p>
           </div>
 
-          <!-- Vista sbloccata dal 26 dic -->
+          <!-- Vista sbloccata dalla sera del 24 dic -->
           <div id="q5UnlockedView" class="hidden space-y-5">
             <label for="inputQ5" class="story-paragraph block" style="font-size:clamp(1.1rem,4.5vw,1.3rem); cursor:default;">
               Cosa contiene la busta senza mittente nella tasca della divisa — quella che pesa come una carta truccata?
@@ -1166,7 +1166,89 @@
   </aside>
 
   <!-- ===================================================================== -->
-  <!-- MODALE REGIA (Fasi navigabili, Simulazione 26 Dic & Personalizzazione) -->
+  <!-- ===================================================================== -->
+  <!-- VIEW SALSO: Mistero Terme di Salsomaggiore (?salso URL param)         -->
+  <!-- ===================================================================== -->
+  <div id="viewSalso" class="hidden fixed inset-0 z-40 bg-noirBg overflow-y-auto">
+    <div class="grain-overlay" style="position:fixed;"></div>
+    <div class="relative z-10 min-h-screen flex flex-col items-center justify-center px-6 py-10 pb-28 max-w-xl mx-auto w-full">
+
+      <!-- Header -->
+      <div class="w-full mb-10 space-y-1">
+        <p class="mono-label text-[9px] text-crimsonLight/70 uppercase tracking-[0.3em]">Documento Riservato · Caso Speciale</p>
+        <h1 class="display-title text-textPrimary leading-none" style="font-size:clamp(2rem,8vw,3rem); font-weight:300; font-style:italic;">
+          Il Palazzo<br><span style="font-weight:500; font-style:normal;">delle Acque</span>
+        </h1>
+      </div>
+
+      <!-- Stage: intro -->
+      <div id="salsoStageIntro" class="w-full space-y-6 fade-in-up">
+        <p class="font-story text-sm italic text-textSecondary" style="line-height:1.75; opacity:0.85;">
+          «C'è un posto in Emilia dove il Liberty non è solo stile — è una promessa. Prima di aprire la busta, dimmi: conosci quel palazzo?»
+        </p>
+        <p class="mono-label text-[9px] text-brass/50 uppercase tracking-[0.25em]">Due domande per aprire la busta</p>
+        <button onclick="salsoStart()"
+          class="touch-target w-full px-6 py-4 mono-label text-xs text-crimsonLight uppercase tracking-widest transition"
+          style="border:1px solid rgba(184,49,31,0.5); background:rgba(184,49,31,0.1);">
+          Apri il fascicolo
+        </button>
+      </div>
+
+      <!-- Stage: domanda -->
+      <div id="salsoStageQuestion" class="hidden w-full space-y-6">
+        <div class="space-y-3">
+          <p class="mono-label text-[9px] text-brass/60 uppercase tracking-[0.3em]">Domanda <span id="salsoQNum">1</span> di 2</p>
+          <p id="salsoQText" class="story-paragraph" style="font-size:clamp(1.05rem,4.2vw,1.25rem); line-height:1.75;"></p>
+          <p id="salsoQHint" class="font-story text-xs italic text-textSecondary/55" style="line-height:1.75;"></p>
+        </div>
+        <div class="flex gap-2">
+          <input id="salsoInput" type="text" autocomplete="off" placeholder="La tua risposta..."
+            onkeydown="if(event.key==='Enter') salsoCheckAnswer()"
+            class="touch-target flex-grow px-4 py-3 mono-label text-sm text-textPrimary placeholder:text-textSecondary/25 outline-none bg-transparent"
+            style="border:1px solid rgba(184,49,31,0.35);">
+          <button onclick="salsoCheckAnswer()"
+            class="touch-target px-5 py-3 mono-label text-[10px] text-crimsonLight uppercase tracking-widest shrink-0 transition"
+            style="background:rgba(184,49,31,0.2); border:1px solid rgba(184,49,31,0.6);">
+            Invia
+          </button>
+        </div>
+        <p id="salsoFeedback" class="hidden mono-label text-xs leading-relaxed"></p>
+      </div>
+
+      <!-- Stage: reveal -->
+      <div id="salsoStageReveal" class="hidden w-full space-y-6">
+        <!-- Locked (before Dec 25) -->
+        <div id="salsoRevealLocked" class="space-y-4">
+          <p class="mono-label text-[9px] text-brass/60 uppercase tracking-[0.3em]">Sigillo ancora attivo</p>
+          <p class="font-story text-sm italic text-textSecondary/80" style="line-height:1.75;">
+            «Hai trovato la chiave — ma il forziere si apre domani. Torna il 25 dicembre.»
+          </p>
+          <p id="salsoRevealDate" class="mono-label text-[9px] text-brass/40 pt-1"></p>
+        </div>
+        <!-- Unlocked (from Dec 25) -->
+        <div id="salsoRevealOpen" class="hidden space-y-5 reveal-pop">
+          <div class="wax-reveal" style="border-left-color:rgba(184,49,31,0.6);">
+            <svg class="wax-seal-svg" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="16" fill="#101218" stroke="rgba(184,49,31,0.6)" stroke-width="1"/>
+              <circle cx="18" cy="18" r="10" fill="#B8311F"/>
+              <circle cx="18" cy="18" r="8" fill="none" stroke="rgba(200,185,154,0.5)" stroke-width="0.8"/>
+              <line x1="14" y1="18" x2="22" y2="18" stroke="#C8B99A" stroke-width="1" stroke-opacity="0.8"/>
+              <line x1="18" y1="14" x2="18" y2="22" stroke="#C8B99A" stroke-width="1" stroke-opacity="0.8"/>
+            </svg>
+            <div>
+              <p class="mono-label text-[9px] text-crimsonLight/70 uppercase tracking-[0.25em] mb-1">Busta Aperta</p>
+              <p class="font-story text-sm italic text-textPrimary/90 leading-relaxed">
+                Il sigillo è rotto. Il tuo regalo di Natale arriva <strong class="text-textPrimary not-italic">domani, 26 dicembre</strong>: una giornata alle Terme di Salsomaggiore, nel palazzo che hai appena imparato a conoscere. Ti aspetta la cupola, il marmo e l'acqua calda.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODALE REGIA (Fasi navigabili, Simulazione 24 Dic Sera & Personalizzazione) -->
   <!-- ===================================================================== -->
   <div id="directorModal" role="dialog" aria-modal="true" aria-labelledby="dirModalTitle"
     class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1201,13 +1283,21 @@
         </div>
       </div>
 
-      <!-- Simulazione 26 Dicembre -->
+      <!-- Simulazione date -->
       <div class="space-y-2">
-        <span class="block text-xs font-bold uppercase tracking-wider text-brass">Sigillo Temporale</span>
+        <span class="block text-xs font-bold uppercase tracking-wider text-brass">Sigilli Temporali</span>
         <button type="button" id="btnDirDec26" onclick="toggleSimulateDec26()"
           class="touch-target w-full px-4 py-2.5 rounded-xl bg-noirElevated border border-crimsonLight/60 text-textPrimary font-semibold text-xs uppercase tracking-wider transition">
-          Simula 26 Dicembre (Sblocca Domanda 5): OFF
+          Simula 24 Dic. Sera (Sblocca Domanda 5): OFF
         </button>
+        <button type="button" id="btnDirSalso" onclick="toggleSimulateSalso()"
+          class="touch-target w-full px-4 py-2.5 rounded-xl bg-noirElevated border border-sage/60 text-textPrimary font-semibold text-xs uppercase tracking-wider transition">
+          Simula 25 Dic. (Sblocca Reveal Salso): OFF
+        </button>
+        <a href="?salso" target="_blank"
+          class="block text-center touch-target w-full px-4 py-2.5 rounded-xl bg-noirElevated border border-brass/40 text-brass font-semibold text-xs uppercase tracking-wider transition hover:border-brass">
+          Apri pagina ?salso →
+        </a>
       </div>
 
       <!-- Personalizzazione Lasciti -->
@@ -1228,7 +1318,7 @@
         </div>
         <div>
           <label for="dirSecretGift" class="block text-xs font-bold uppercase tracking-wider text-brass mb-1">
-            Doppiofondo (Dom. 5 — 26 Dic.)
+            Doppiofondo (Dom. 5 — 24 Dic. Sera)
           </label>
           <textarea id="dirSecretGift" rows="2"
             class="w-full p-3 rounded-xl bg-noirBg border border-brass/45 text-textPrimary text-sm focus:border-brass outline-none"></textarea>
@@ -1255,6 +1345,53 @@
             </a>
           </div>
           <p class="text-[10px] text-textSecondary/45 mt-1.5">Installa l'app ntfy.sh o apri il link sul browser. Riceverai un push quando viene sbloccato un regalo.</p>
+        </div>
+
+        <!-- WhatsApp via CallMeBot -->
+        <div class="pt-3" style="border-top:1px solid rgba(200,185,154,0.12);">
+          <span class="block text-xs font-bold uppercase tracking-wider text-brass mb-2">WhatsApp (CallMeBot)</span>
+          <div class="space-y-2.5">
+            <div>
+              <label for="dirWaApiKey" class="block text-[10px] text-textSecondary/60 mb-1">API Key</label>
+              <input id="dirWaApiKey" type="text" placeholder="es. 123456 (ricevuta da CallMeBot)"
+                class="w-full p-2.5 bg-noirBg border border-brass/35 text-textPrimary text-xs focus:border-brass outline-none rounded-lg"/>
+            </div>
+            <p class="text-[10px] text-textSecondary/40 leading-relaxed">
+              Setup: aggiungi <strong>+34 644 59 15 71</strong> e scrivi su WhatsApp:<br>
+              <em>"I allow callmebot to send me messages"</em>
+            </p>
+            <div class="flex flex-col gap-2 pt-1">
+              <button onclick="sendWaMsg('hbo','viviana')"
+                class="touch-target w-full px-3 py-2.5 rounded-xl text-left bg-noirElevated border border-brass/40 text-textPrimary text-[10px] font-semibold hover:border-brass transition">
+                📱 24 Dic — HBO (1/2) · Viviana
+              </button>
+              <button onclick="sendWaMsg('hbo2','viviana')"
+                class="touch-target w-full px-3 py-2.5 rounded-xl text-left bg-noirElevated border border-brass/30 text-textPrimary text-[10px] font-semibold hover:border-brass transition">
+                📺 24 Dic — HBO link TV (2/2) · Viviana
+              </button>
+              <button onclick="sendWaMsg('hbo','michela')"
+                class="touch-target w-full px-3 py-2.5 rounded-xl text-left bg-noirElevated border border-brass/40 text-textPrimary text-[10px] font-semibold hover:border-brass transition">
+                📱 24 Dic — HBO (1/2) · Michela
+              </button>
+              <button onclick="sendWaMsg('hbo2','michela')"
+                class="touch-target w-full px-3 py-2.5 rounded-xl text-left bg-noirElevated border border-brass/30 text-textPrimary text-[10px] font-semibold hover:border-brass transition">
+                📺 24 Dic — HBO link TV (2/2) · Michela
+              </button>
+              <button onclick="sendWaMsg('salso','viviana')"
+                class="touch-target w-full px-3 py-2.5 rounded-xl text-left bg-noirElevated border border-crimsonLight/40 text-textPrimary text-[10px] font-semibold hover:border-crimsonLight transition">
+                🏛️ 24 Dic — Link Salso · Viviana
+              </button>
+              <button onclick="sendWaMsg('salso','michela')"
+                class="touch-target w-full px-3 py-2.5 rounded-xl text-left bg-noirElevated border border-crimsonLight/40 text-textPrimary text-[10px] font-semibold hover:border-crimsonLight transition">
+                🏛️ 24 Dic — Link Salso · Michela
+              </button>
+              <button onclick="sendWaMsg('dec25','viviana')"
+                class="touch-target w-full px-3 py-2.5 rounded-xl text-left bg-noirElevated border border-sage/40 text-textPrimary text-[10px] font-semibold hover:border-sage transition">
+                🔑 25 Dic — Reminder Salso · Viviana
+              </button>
+            </div>
+            <p id="waStatus" class="hidden text-[10px] leading-relaxed pt-0.5"></p>
+          </div>
         </div>
       </div>
 
@@ -1989,7 +2126,9 @@
       const now = new Date();
       const m = now.getMonth(); // 11 = Dicembre
       const d = now.getDate();
-      if (m === 11 && d >= 26) return true;
+      const h = now.getHours();
+      if (m === 11 && d === 24 && h >= 20) return true;
+      if (m === 11 && d >= 25) return true;
       if (m === 0) return true;
       return false;
     }
@@ -2048,7 +2187,7 @@
         }
       });
 
-      // Stato Domanda 5 (26 Dicembre)
+      // Stato Domanda 5 (24 Dicembre sera)
       const unlocked26 = isDec26Unlocked();
       const lockedView = document.getElementById('q5LockedView');
       const unlockedView = document.getElementById('q5UnlockedView');
@@ -2091,7 +2230,259 @@
     }
 
     // =========================================================================
-    // 5. MODALITÀ REGISTA
+    // 5. SALSO MODE — mini-app attivata da ?salso nell'URL
+    // =========================================================================
+    const SALSO_KEY = 'salso_natale26_v1';
+    const WA_KEY    = 'wa_apikey_natale26';
+
+    const SALSO_POOL = [
+      {
+        text: 'Il Palazzo Berzieri di Salsomaggiore fu costruito in quale stile architettonico?',
+        hint: 'Pensa alle maioliche colorate, ai decori floreali, alle linee sinuose...',
+        keys: ['liberty', 'art nouveau', 'modernismo', 'floreale', 'stile liberty', 'nouveau']
+      },
+      {
+        text: 'Le straordinarie ceramiche del Palazzo Berzieri portano la firma di quale artista?',
+        hint: 'Un pittore toscano, maestro del colore Liberty italiano...',
+        keys: ['chini', 'galileo', 'galileo chini']
+      },
+      {
+        text: 'Al centro del grande salone d\'ingresso si apre sopra le teste dei visitatori una —',
+        hint: 'Una struttura circolare in vetro e ferro che inonda di luce dall\'alto...',
+        keys: ['cupola', 'volta', 'lucernario', 'lanterna', 'vetrata', 'soffitto', 'cupol']
+      },
+      {
+        text: 'Di quale materiale sono i pavimenti del salone principale delle Terme Berzieri?',
+        hint: 'Freddo sotto i piedi nudi, bianco e lucido come uno specchio...',
+        keys: ['marmo', 'mosaico', 'mosaici', 'marmoreo', 'pietra', 'granito']
+      },
+      {
+        text: 'Quale colore domina le maioliche decorative delle Terme di Salsomaggiore?',
+        hint: 'Il colore del cielo limpido e dell\'acqua termale...',
+        keys: ['blu', 'azzurro', 'turchese', 'ceruleo', 'cobalto', 'celeste', 'blue']
+      },
+      {
+        text: 'In quale anno fu inaugurato il Palazzo Berzieri?',
+        hint: 'Poco dopo la Grande Guerra, nel cuore degli anni Venti...',
+        keys: ['1923', 'millenovecentoventitre', 'ventitré', 'ventitre', 'novecento', '923']
+      }
+    ];
+
+    const SALSO_WRONG = [
+      'Pista fredda. Il palazzo custodisce ancora il suo segreto.',
+      'Non è così. I mosaici non mentono — riprova.',
+      'Sbagliato. Le terme sono pazienti. Tu devi esserlo di più.',
+      'No. Il Liberty non rivela i suoi segreti a chiunque.',
+      'Ancora no. L\'acqua calda aspetta, ma non per sempre.',
+      'Risposta errata. Il sigillo regge ancora.'
+    ];
+
+    let salsoData = (() => {
+      try {
+        const raw = localStorage.getItem(SALSO_KEY);
+        return raw ? JSON.parse(raw) : { stage: 0, wrongCount: 0, q1: null, q2: null, done: false };
+      } catch(e) {
+        return { stage: 0, wrongCount: 0, q1: null, q2: null, done: false };
+      }
+    })();
+
+    let salsoSimulate  = false;
+    let salsoCurrentQ  = null;
+
+    function salsoSave() {
+      try { localStorage.setItem(SALSO_KEY, JSON.stringify(salsoData)); } catch(e) {}
+    }
+
+    function isSalsoRevealUnlocked() {
+      if (salsoSimulate) return true;
+      const now = new Date();
+      const m = now.getMonth();
+      const d = now.getDate();
+      return (m === 11 && d >= 25) || m === 0;
+    }
+
+    function salsoPickQ(exclude) {
+      const pool = SALSO_POOL.map((_, i) => i).filter(i => !exclude.includes(i));
+      if (pool.length === 0) {
+        const fallback = SALSO_POOL.map((_, i) => i).filter(i => i !== exclude[0]);
+        return fallback[Math.floor(Math.random() * fallback.length)];
+      }
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function salsoStart() {
+      document.getElementById('salsoStageIntro').classList.add('hidden');
+      salsoData.stage = 1;
+      if (salsoData.q1 === null) salsoData.q1 = salsoPickQ([]);
+      salsoSave();
+      salsoShowQ(salsoData.q1, 1);
+    }
+
+    function salsoShowQ(idx, stageNum) {
+      salsoCurrentQ = idx;
+      const q = SALSO_POOL[idx];
+      document.getElementById('salsoStageReveal').classList.add('hidden');
+      document.getElementById('salsoStageIntro').classList.add('hidden');
+      const qEl = document.getElementById('salsoStageQuestion');
+      qEl.classList.remove('hidden');
+      document.getElementById('salsoQNum').textContent = stageNum;
+      document.getElementById('salsoQText').textContent = q.text;
+      document.getElementById('salsoQHint').textContent = q.hint;
+      const inp = document.getElementById('salsoInput');
+      inp.value = '';
+      inp.disabled = false;
+      const fb = document.getElementById('salsoFeedback');
+      fb.classList.add('hidden');
+      fb.textContent = '';
+      inp.focus();
+    }
+
+    function salsoCheckAnswer() {
+      const raw = document.getElementById('salsoInput').value.trim().toLowerCase();
+      if (!raw) return;
+      const q = SALSO_POOL[salsoCurrentQ];
+      const correct = q.keys.some(k => raw.includes(k));
+      const fb = document.getElementById('salsoFeedback');
+
+      if (correct) {
+        if (salsoData.stage === 1) {
+          fb.style.color = 'rgba(200,185,154,0.9)';
+          fb.textContent = '✓ Corretto. Il sigillo si incrina — ma non è ancora aperto.';
+          fb.classList.remove('hidden');
+          document.getElementById('salsoInput').disabled = true;
+          salsoData.stage = 2;
+          salsoData.q2 = salsoPickQ([salsoCurrentQ]);
+          salsoSave();
+          setTimeout(() => salsoShowQ(salsoData.q2, 2), 1700);
+        } else {
+          salsoData.done = true;
+          salsoSave();
+          document.getElementById('salsoStageQuestion').classList.add('hidden');
+          salsoShowReveal();
+        }
+      } else {
+        salsoData.wrongCount++;
+        salsoSave();
+        fb.style.color = 'rgba(224,120,94,0.9)';
+        fb.textContent = SALSO_WRONG[salsoData.wrongCount % SALSO_WRONG.length];
+        fb.classList.remove('hidden');
+        const stageNum = salsoData.stage;
+        const nextQ = salsoPickQ([salsoCurrentQ]);
+        setTimeout(() => {
+          if (stageNum === 1) salsoData.q1 = nextQ;
+          else salsoData.q2 = nextQ;
+          salsoSave();
+          salsoShowQ(nextQ, stageNum);
+        }, 1700);
+      }
+    }
+
+    function salsoShowReveal() {
+      document.getElementById('salsoStageQuestion').classList.add('hidden');
+      document.getElementById('salsoStageIntro').classList.add('hidden');
+      const revealEl = document.getElementById('salsoStageReveal');
+      revealEl.classList.remove('hidden');
+      const now = new Date();
+      const dateLabel = document.getElementById('salsoRevealDate');
+      if (dateLabel) dateLabel.textContent = `Registro al ${now.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+      if (isSalsoRevealUnlocked()) {
+        document.getElementById('salsoRevealLocked').classList.add('hidden');
+        document.getElementById('salsoRevealOpen').classList.remove('hidden');
+      } else {
+        document.getElementById('salsoRevealLocked').classList.remove('hidden');
+        document.getElementById('salsoRevealOpen').classList.add('hidden');
+      }
+    }
+
+    function initSalsoMode() {
+      ['viewLanding', 'viewReader', 'viewQuestions'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      document.getElementById('viewSalso').classList.remove('hidden');
+      if (window.location.search.includes('regia') || window.location.hash.includes('regia')) {
+        const rBtn = document.getElementById('regiaBtn');
+        if (rBtn) { rBtn.hidden = false; rBtn.classList.remove('hidden'); }
+      }
+      if (salsoData.done) {
+        salsoShowReveal();
+      } else if (salsoData.stage === 2 && salsoData.q2 !== null) {
+        document.getElementById('salsoStageIntro').classList.add('hidden');
+        salsoShowQ(salsoData.q2, 2);
+      } else if (salsoData.stage === 1 && salsoData.q1 !== null) {
+        document.getElementById('salsoStageIntro').classList.add('hidden');
+        salsoShowQ(salsoData.q1, 1);
+      }
+    }
+
+    // =========================================================================
+    // 5b. WHATSAPP — CallMeBot API (no-cors fetch)
+    // =========================================================================
+    const WA_PHONES = {
+      viviana: '393339847673',
+      michela: '393392028128'
+    };
+
+    function getWaMessages(recipient) {
+      const salsoUrl = window.location.origin + '/?salso';
+      const isVivi   = recipient === 'viviana';
+      const name     = isVivi ? 'Vivi' : 'Michi';
+      const firma    = isVivi ? 'Giorgio' : 'Angelo';
+      return {
+        hbo: `E per quest'anno, piuttosto che il solito classico di Natale: Wingardium Leviosa.\n\nBuona visione su HBO (abbonamento per due già attivo, senza spot e senza alzarsi dal divano).\n\n📧 giorgio.proiettibk@gmail.com\n🔑 @Vivi&Cicca26\n\nBuon Natale! — ${firma}`,
+        hbo2: `📺 Per guardarlo in TV:\nScarica l'app *Max* dal tuo Smart TV, Apple TV o Chromecast.\nOppure apri max.com dal browser e accedi con le credenziali del messaggio precedente.\nPer attivare su TV: max.com/activate`,
+        salso: `C'è una seconda busta — quella che vale davvero.\nNon si apre così. Il palazzo ha le sue regole 🏛️\nRispondi bene e scopri cosa ti aspetta.\nSegui il filo: ${salsoUrl}`,
+        dec25: `Hai trovato cosa c'è nella seconda busta? Il palazzo aspetta ancora la risposta giusta 🔑\n${salsoUrl}`
+      };
+    }
+
+    async function sendWaMsg(type, recipient) {
+      const apiKey = (document.getElementById('dirWaApiKey')?.value || localStorage.getItem(WA_KEY) || '').trim();
+      if (!apiKey) {
+        showWaStatus('⚠ Inserisci la API key CallMeBot prima di inviare.', true);
+        return;
+      }
+      const phone = WA_PHONES[recipient];
+      const msg   = getWaMessages(recipient)[type];
+      if (!phone || !msg) return;
+      showWaStatus(`Invio "${type}" a ${recipient}...`, false);
+      const url = `https://api.callmebot.com/whatsapp.php?phone=${phone}&text=${encodeURIComponent(msg)}&apikey=${apiKey}`;
+      try {
+        await fetch(url, { mode: 'no-cors' });
+        showWaStatus(`✓ "${type}" inviato a ${recipient} — controlla WhatsApp tra 10 secondi.`, false);
+      } catch(e) {
+        showWaStatus(`✕ Errore: ${e.message}`, true);
+      }
+    }
+
+    function showWaStatus(msg, isError) {
+      const el = document.getElementById('waStatus');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = isError ? 'rgba(224,120,94,0.9)' : 'rgba(200,185,154,0.85)';
+      el.classList.remove('hidden');
+      if (!isError) setTimeout(() => el.classList.add('hidden'), 6000);
+    }
+
+    function toggleSimulateSalso() {
+      salsoSimulate = !salsoSimulate;
+      updateDirSalsoBtn();
+      if (salsoData.done) salsoShowReveal();
+    }
+
+    function updateDirSalsoBtn() {
+      const btn = document.getElementById('btnDirSalso');
+      if (!btn) return;
+      btn.textContent = `Simula 25 Dic. (Sblocca Reveal Salso): ${salsoSimulate ? 'ATTIVO ✓' : 'OFF'}`;
+      if (salsoSimulate) {
+        btn.classList.add('bg-sage', 'border-sage');
+      } else {
+        btn.classList.remove('bg-sage', 'border-sage');
+      }
+    }
+
+    // =========================================================================
+    // 6. MODALITÀ REGISTA
     // =========================================================================
     function toggleDirectorModal() {
       const modal = document.getElementById('directorModal');
@@ -2112,6 +2503,9 @@
         const dirLink = document.getElementById('dirNotifyLink');
         if (dirLink) dirLink.href = 'https://ntfy.sh/' + (state.notifyTopic || 'natale26-criminova-2026');
         updateDirDec26Btn();
+        updateDirSalsoBtn();
+        const waKey = document.getElementById('dirWaApiKey');
+        if (waKey) waKey.value = localStorage.getItem(WA_KEY) || '';
         modal.classList.remove('hidden');
       } else {
         modal.classList.add('hidden');
@@ -2120,7 +2514,7 @@
 
     function updateDirDec26Btn() {
       const btn = document.getElementById('btnDirDec26');
-      btn.textContent = `Simula 26 Dicembre (Sblocca Domanda 5): ${state.simulateDec26 ? 'ATTIVO ✓' : 'OFF'}`;
+      btn.textContent = `Simula 24 Dic. Sera (Sblocca Domanda 5): ${state.simulateDec26 ? 'ATTIVO ✓' : 'OFF'}`;
       if (state.simulateDec26) {
         btn.classList.add('bg-crimson', 'border-brass');
       } else {
@@ -2156,6 +2550,10 @@
       if (ac)  state.academyText = ac;
       const topicEl = document.getElementById('dirNotifyTopic');
       if (topicEl && topicEl.value.trim()) state.notifyTopic = topicEl.value.trim();
+      const waKeyEl = document.getElementById('dirWaApiKey');
+      if (waKeyEl && waKeyEl.value.trim()) {
+        try { localStorage.setItem(WA_KEY, waKeyEl.value.trim()); } catch(e) {}
+      }
       saveState();
       renderQuestionsUI();
       toggleDirectorModal();
@@ -2195,6 +2593,12 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      // Modalità salso: esperienza ?salso separata
+      if (window.location.search.includes('salso') || window.location.hash.includes('salso')) {
+        initSalsoMode();
+        return;
+      }
+
       // Modalità regia: visibile solo con ?regia nell'URL
       if (window.location.search.includes('regia') || window.location.hash.includes('regia')) {
         const btn = document.getElementById('regiaBtn');
